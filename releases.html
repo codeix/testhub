@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Releases & PI Planning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pi-coverage-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .pi-coverage-row:last-child { border-bottom: none; }
+    .pi-proj-icon {
+      width: 26px; height: 26px;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+    .pi-proj-name { font-size: 12.5px; font-weight: 600; color: var(--text-2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pi-proj-pct  { font-size: 12px; font-weight: 700; width: 38px; text-align: right; flex-shrink: 0; }
+    .pi-proj-bar  { width: 80px; flex-shrink: 0; }
+
+    .env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+    .env-dev  { background:#E0F2FE; color:#0369A1; border-color:#BAE6FD; }
+    .env-ref  { background:#F5F3FF; color:#6D28D9; border-color:#DDD6FE; }
+    .env-abn  { background:#FFFBEB; color:#92400E; border-color:#FDE68A; }
+    .env-prod { background:var(--primary-light); color:var(--primary); border-color:var(--primary-border); }
+
+    .sprint-step {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+    }
+    .sprint-bar {
+      height: 7px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .sprint-label { font-size: 11px; font-weight: 700; line-height: 1.3; }
+    .sprint-dates { font-size: 10.5px; color: var(--text-light); margin-top: 1px; }
+
+    .milestone-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .milestone-row:last-child { border-bottom: none; }
+    .milestone-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .milestone-text { flex: 1; font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+    .milestone-date { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">AH</div>
+    <div class="logo-text">Audit<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="index.html"><span class="icon">&#9632;</span> Projects</a>
+    <a class="nav-item" href="#"><span class="icon">&#9654;</span> All Runs</a>
+    <a class="nav-item active" href="releases.html"><span class="icon">&#128197;</span> Releases</a>
+    <a class="nav-item" href="executions.html"><span class="icon">&#9881;</span> Executions</a>
+    <a class="nav-item" href="#"><span class="icon">&#128202;</span> Analytics</a>
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item" href="#"><span class="icon">&#128101;</span> Team</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="#"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <span class="page">Releases &amp; PI Planning</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon" title="Notifications">&#128276;</button>
+      <button class="btn btn-outline">&#8675; Import PI</button>
+      <button class="btn btn-primary">&#43; New PI</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:24px">
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Active PI</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128197;</div>
+        </div>
+        <div class="stat-value" style="font-size:20px;letter-spacing:-.3px">PI 2026-Q2</div>
+        <div class="stat-change neutral">&#8212; 12 days remaining</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Features Tracked</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#10003;</div>
+        </div>
+        <div class="stat-value">48</div>
+        <div class="stat-change up">&#8593; 6 added this sprint</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Test Coverage</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#128200;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">87.3%</div>
+        <div class="stat-change up">&#8593; +4.1% this sprint</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-header">
+          <span class="stat-label">Release Date</span>
+          <div class="stat-icon" style="background:var(--danger-light);color:var(--danger)">&#8987;</div>
+        </div>
+        <div class="stat-value" style="color:var(--danger);font-size:22px">Jun 18</div>
+        <div class="stat-change neutral">&#8212; 12 days to go</div>
+      </div>
+    </div>
+
+    <!-- Active PI Banner -->
+    <div class="card" style="margin-bottom:20px;border-color:var(--primary-border)">
+      <div style="padding:20px 24px 0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="badge badge-info" style="font-size:12px;padding:3px 10px">&#9679;&nbsp; Active PI</span>
+              <span style="font-size:12px;color:var(--text-muted);font-weight:500">Sprint 3 of 5</span>
+            </div>
+            <div style="font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.4px;margin-bottom:4px">PI 2026-Q2</div>
+            <div style="font-size:13px;color:var(--text-muted)">Apr 7 &ndash; Jun 18, 2026 &nbsp;&middot;&nbsp; 6 projects &nbsp;&middot;&nbsp; 48 features</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0">
+            <button class="btn btn-outline">&#128221; Edit PI</button>
+            <button class="btn btn-primary">&#9654; Run All Tests</button>
+          </div>
+        </div>
+
+        <!-- Sprint timeline -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Sprint Timeline</div>
+          <div style="display:flex;gap:6px">
+            <div class="sprint-step">
+              <div class="sprint-bar" style="background:var(--success)"></div>
+              <div class="sprint-label" style="color:var(--success)">Sprint 1</div>
+              <div class="sprint-dates">Apr 7–20</div>
+            </div>
+            <div class="sprint-step">
+              <div class="sprint-bar" style="background:var(--success)"></div>
+              <div class="sprint-label" style="color:var(--success)">Sprint 2</div>
+              <div class="sprint-dates">Apr 21–May 4</div>
+            </div>
+            <div class="sprint-step">
+              <div class="sprint-bar" style="background:var(--primary)"></div>
+              <div class="sprint-label" style="color:var(--primary)">Sprint 3 &#8592;</div>
+              <div class="sprint-dates">May 5–18</div>
+            </div>
+            <div class="sprint-step">
+              <div class="sprint-bar" style="background:var(--border)"></div>
+              <div class="sprint-label" style="color:var(--text-light)">Sprint 4</div>
+              <div class="sprint-dates">May 19–Jun 1</div>
+            </div>
+            <div class="sprint-step">
+              <div class="sprint-bar" style="background:var(--border)"></div>
+              <div class="sprint-label" style="color:var(--text-light)">IP Sprint</div>
+              <div class="sprint-dates">Jun 2–18</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coverage + Milestones -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border-subtle)">
+        <!-- Coverage per project -->
+        <div style="padding:16px 24px;border-right:1px solid var(--border-subtle)">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Test Coverage per Project</div>
+
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#4F46E5">EC</div>
+            <div class="pi-proj-name">E-Commerce Platform</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar progress-success" style="width:94%"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--success)">94%</div>
+          </div>
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#0EA5E9">MB</div>
+            <div class="pi-proj-name">Mobile Banking App</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar progress-warning" style="width:78%"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--warning)">78%</div>
+          </div>
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#10B981">PG</div>
+            <div class="pi-proj-name">Payment Gateway API</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar progress-success" style="width:99%"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--success)">99%</div>
+          </div>
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#F59E0B">AD</div>
+            <div class="pi-proj-name">Admin Dashboard</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar progress-danger" style="width:61%"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--danger)">61%</div>
+          </div>
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#6366F1">AS</div>
+            <div class="pi-proj-name">Auth Service</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar progress-success" style="width:95%"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--success)">95%</div>
+          </div>
+          <div class="pi-coverage-row">
+            <div class="pi-proj-icon" style="background:#8B5CF6">DP</div>
+            <div class="pi-proj-name">Data Pipeline</div>
+            <div class="pi-proj-bar"><div class="progress"><div class="progress-bar" style="width:0%;background:var(--border)"></div></div></div>
+            <div class="pi-proj-pct" style="color:var(--text-light)">—</div>
+          </div>
+        </div>
+
+        <!-- Milestones -->
+        <div style="padding:16px 24px">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Milestones</div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--success)"></div>
+            <div class="milestone-text">PI Planning complete</div>
+            <div class="milestone-date">Apr 7</div>
+            <span class="badge badge-success" style="font-size:10.5px;padding:1px 7px">Done</span>
+          </div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--success)"></div>
+            <div class="milestone-text">Sprint 1 review &amp; retro</div>
+            <div class="milestone-date">Apr 20</div>
+            <span class="badge badge-success" style="font-size:10.5px;padding:1px 7px">Done</span>
+          </div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--success)"></div>
+            <div class="milestone-text">Sprint 2 review &amp; retro</div>
+            <div class="milestone-date">May 4</div>
+            <span class="badge badge-success" style="font-size:10.5px;padding:1px 7px">Done</span>
+          </div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--primary)"></div>
+            <div class="milestone-text">Sprint 3 review &amp; retro</div>
+            <div class="milestone-date">May 18</div>
+            <span class="badge badge-info" style="font-size:10.5px;padding:1px 7px">In progress</span>
+          </div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--border)"></div>
+            <div class="milestone-text">System Demo</div>
+            <div class="milestone-date">Jun 1</div>
+            <span class="badge badge-neutral" style="font-size:10.5px;padding:1px 7px">Planned</span>
+          </div>
+          <div class="milestone-row">
+            <div class="milestone-dot" style="background:var(--danger)"></div>
+            <div class="milestone-text">Release to Production</div>
+            <div class="milestone-date">Jun 18</div>
+            <span class="badge badge-neutral" style="font-size:10.5px;padding:1px 7px">Planned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All PIs table -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Program Increments</div>
+        <div style="display:flex;gap:8px">
+          <select class="filter-select">
+            <option>All statuses</option>
+            <option>Active</option>
+            <option>Planned</option>
+            <option>Completed</option>
+          </select>
+          <select class="filter-select">
+            <option>All years</option>
+            <option>2026</option>
+            <option>2025</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PI Name</th>
+              <th>Period</th>
+              <th>Status</th>
+              <th>Projects</th>
+              <th>Features</th>
+              <th>Test Coverage</th>
+              <th>Pass Rate</th>
+              <th>Release Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:var(--primary-light)">
+              <td><span class="fw-700">PI 2026-Q2</span> <span class="badge badge-info" style="font-size:10px;padding:1px 6px;margin-left:4px">Active</span></td>
+              <td class="text-muted">Apr 7 &ndash; Jun 18, 2026</td>
+              <td><span class="badge badge-info">In Progress</span></td>
+              <td>6</td>
+              <td>48</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--info)">87.3%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar" style="width:87%;background:var(--info)"></div></div>
+                </div>
+              </td>
+              <td><span style="font-weight:700;color:var(--success)">91.2%</span></td>
+              <td><span style="font-weight:700;color:var(--danger)">Jun 18, 2026</span></td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">PI 2026-Q3</span></td>
+              <td class="text-muted">Jun 23 &ndash; Sep 10, 2026</td>
+              <td><span class="badge badge-neutral">Planned</span></td>
+              <td>4</td>
+              <td>12</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--text-muted)">—</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar" style="width:0%;background:var(--border)"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">—</td>
+              <td class="text-muted">Sep 10, 2026</td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">PI 2026-Q1</span></td>
+              <td class="text-muted">Jan 6 &ndash; Mar 28, 2026</td>
+              <td><span class="badge badge-success">Completed</span></td>
+              <td>6</td>
+              <td>52</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--success)">92.1%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:92%"></div></div>
+                </div>
+              </td>
+              <td><span style="font-weight:700;color:var(--success)">94.8%</span></td>
+              <td class="text-muted">Mar 28, 2026</td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">PI 2025-Q4</span></td>
+              <td class="text-muted">Sep 29 &ndash; Dec 19, 2025</td>
+              <td><span class="badge badge-success">Completed</span></td>
+              <td>5</td>
+              <td>44</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--success)">88.7%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:89%"></div></div>
+                </div>
+              </td>
+              <td><span style="font-weight:700;color:var(--success)">92.3%</span></td>
+              <td class="text-muted">Dec 19, 2025</td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">PI 2025-Q3</span></td>
+              <td class="text-muted">Jun 30 &ndash; Sep 19, 2025</td>
+              <td><span class="badge badge-success">Completed</span></td>
+              <td>4</td>
+              <td>38</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--warning)">79.4%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-warning" style="width:79%"></div></div>
+                </div>
+              </td>
+              <td><span style="font-weight:700;color:var(--warning)">86.1%</span></td>
+              <td class="text-muted">Sep 19, 2025</td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">PI 2025-Q2</span></td>
+              <td class="text-muted">Mar 31 &ndash; Jun 20, 2025</td>
+              <td><span class="badge badge-success">Completed</span></td>
+              <td>3</td>
+              <td>31</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--success)">83.2%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:83%"></div></div>
+                </div>
+              </td>
+              <td><span style="font-weight:700;color:var(--success)">89.5%</span></td>
+              <td class="text-muted">Jun 20, 2025</td>
+              <td><button class="btn btn-outline btn-sm">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;color:var(--text-muted)">Showing 6 of 6 program increments</span>
+        <button class="btn btn-primary btn-sm">&#43; New PI</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
