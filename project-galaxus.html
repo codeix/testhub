@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Galaxus.ch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .env-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .env-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+    .env-dev  { background:#E0F2FE; color:#0369A1; border-color:#BAE6FD; }
+    .env-ref  { background:#F5F3FF; color:#6D28D9; border-color:#DDD6FE; }
+    .env-abn  { background:#FFFBEB; color:#92400E; border-color:#FDE68A; }
+
+    .env-big-rate {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .env-meta-row {
+      display: flex;
+      gap: 16px;
+    }
+    .env-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .env-meta-label { font-size: 10.5px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: .05em; }
+    .env-meta-value { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+
+    .run-dot-row { display: flex; gap: 3px; align-items: center; }
+    .run-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Release readiness */
+    .gate-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .gate-row:last-child { border-bottom: none; }
+    .gate-icon {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .gate-ok   { background: var(--success-light); color: var(--success); border: 1px solid var(--success-border); }
+    .gate-warn { background: var(--warning-light); color: var(--warning); border: 1px solid var(--warning-border); }
+    .gate-pend { background: var(--bg); color: var(--text-light); border: 1px solid var(--border); }
+    .gate-text { flex: 1; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+    .gate-sub  { font-size: 11px; color: var(--text-muted); }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-key { color: var(--text-muted); font-weight: 500; width: 110px; flex-shrink: 0; }
+    .setting-val { color: var(--text-2); font-weight: 600; }
+
+    /* Step banner */
+    .step-banner {
+      border: 1.5px dashed var(--primary-border);
+      border-radius: var(--radius-lg);
+      background: var(--primary-light);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .step-num-circle {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .step-done { background: var(--success-light); color: var(--success); }
+    .step-active { background: var(--primary); color: #fff; }
+    .step-todo { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+    .step-arrow { color: var(--text-light); font-size: 14px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,.45);font-size:12px;font-weight:500;transition:color .12s" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">
+      <span style="font-size:13px">&#8592;</span> All Projects
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:30px;height:30px;border-radius:6px;background:#0D1B2E;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;font-style:italic;letter-spacing:-.5px">gx</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-0.2px">Galaxus.ch</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">E2E Test Suite</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="project-galaxus.html"><span class="icon">&#9632;</span> Overview</a>
+    <a class="nav-item" href="#"><span class="icon">&#9654;</span> Executions <span class="nav-badge">1</span></a>
+    <a class="nav-item" href="cases.html"><span class="icon">&#10003;</span> Test Cases <span style="margin-left:auto;font-size:10.5px;color:rgba(255,255,255,.35)">5</span></a>
+    <a class="nav-item" href="reports.html"><span class="icon">&#9741;</span> Reports</a>
+    <a class="nav-item" href="builder-galaxus.html" style="background:rgba(99,102,241,.15);color:#A5B4FC;border:1px solid rgba(99,102,241,.25);margin-top:4px">
+      <span class="icon">&#9998;</span> Test Builder
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Project</div>
+      <a class="nav-item" href="#"><span class="icon">&#128197;</span> PI Planning</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="project-galaxus-settings.html"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+      <span class="sep">/</span>
+      <span class="page">Galaxus.ch</span>
+      <span class="sep">/</span>
+      <span class="sub">Overview</span>
+    </div>
+    <div class="topbar-right">
+      <a href="https://bitbucket.org/auditteam/galaxus-e2e-tests" target="_blank" style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">
+        <span style="width:14px;height:14px;background:#0052CC;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:900;flex-shrink:0">B</span>
+        auditteam/galaxus-e2e-tests
+      </a>
+      <button class="btn-icon">&#128276;</button>
+      <button class="btn btn-primary">&#9654; Run All</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Overall Health</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#10003;</div>
+        </div>
+        <div class="stat-value" style="color:var(--success)">Healthy</div>
+        <div class="stat-change up">&#8593; All environments green</div>
+      </div>
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Test Cases</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128196;</div>
+        </div>
+        <div class="stat-value">5</div>
+        <div class="stat-change neutral">&#8212; 5/5 passing</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Avg Pass Rate</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#128200;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">97.3%</div>
+        <div class="stat-change up">&#8593; across all envs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Last Execution</span>
+          <div class="stat-icon" style="background:var(--bg)">&#9201;</div>
+        </div>
+        <div class="stat-value" style="font-size:20px">8 min</div>
+        <div class="stat-change neutral">&#8212; DEV · Full run</div>
+      </div>
+    </div>
+
+    <!-- Environment execution cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+
+      <!-- DEV -->
+      <div class="env-card" style="border-top:3px solid #0EA5E9">
+        <div class="env-card-header">
+          <span class="env-pill env-dev">DEV</span>
+          <span class="badge badge-success">Passed</span>
+          <button class="btn btn-outline btn-sm" style="margin-left:auto;color:#0369A1;border-color:#BAE6FD;background:#E0F2FE">&#9654; Run</button>
+        </div>
+        <div>
+          <div class="env-big-rate" style="color:var(--success)">100%</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px">5 / 5 tests passed</div>
+        </div>
+        <div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div>
+        <div class="env-meta-row">
+          <div class="env-meta-item">
+            <span class="env-meta-label">Last run</span>
+            <span class="env-meta-value">8 min ago</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Duration</span>
+            <span class="env-meta-value">18.3s</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Run #</span>
+            <span class="env-meta-value">#42</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Last 10 runs</div>
+          <div class="run-dot-row">
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+            <div class="run-dot" style="background:var(--success)" title="Passed"></div>
+          </div>
+        </div>
+        <a href="#" style="font-size:12px;font-weight:600;color:#0369A1;text-decoration:none;text-align:center;padding:5px;border-top:1px solid var(--border-subtle);display:block">View DEV executions &#8594;</a>
+      </div>
+
+      <!-- REF -->
+      <div class="env-card" style="border-top:3px solid #8B5CF6">
+        <div class="env-card-header">
+          <span class="env-pill env-ref">REF</span>
+          <span class="badge badge-success">Passed</span>
+          <button class="btn btn-outline btn-sm" style="margin-left:auto;color:#6D28D9;border-color:#DDD6FE;background:#F5F3FF">&#9654; Run</button>
+        </div>
+        <div>
+          <div class="env-big-rate" style="color:var(--success)">100%</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px">5 / 5 tests passed</div>
+        </div>
+        <div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div>
+        <div class="env-meta-row">
+          <div class="env-meta-item">
+            <span class="env-meta-label">Last run</span>
+            <span class="env-meta-value">2 hr ago</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Duration</span>
+            <span class="env-meta-value">21.1s</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Run #</span>
+            <span class="env-meta-value">#38</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Last 10 runs</div>
+          <div class="run-dot-row">
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--warning)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+          </div>
+        </div>
+        <a href="#" style="font-size:12px;font-weight:600;color:#6D28D9;text-decoration:none;text-align:center;padding:5px;border-top:1px solid var(--border-subtle);display:block">View REF executions &#8594;</a>
+      </div>
+
+      <!-- ABN -->
+      <div class="env-card" style="border-top:3px solid #F59E0B">
+        <div class="env-card-header">
+          <span class="env-pill env-abn">ABN</span>
+          <span class="badge badge-warning">Flaky</span>
+          <button class="btn btn-outline btn-sm" style="margin-left:auto;color:#92400E;border-color:#FDE68A;background:#FFFBEB">&#9654; Run</button>
+        </div>
+        <div>
+          <div class="env-big-rate" style="color:var(--warning)">92%</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px">4 / 5 tests passed — 1 flaky</div>
+        </div>
+        <div class="progress"><div class="progress-bar progress-warning" style="width:92%"></div></div>
+        <div class="env-meta-row">
+          <div class="env-meta-item">
+            <span class="env-meta-label">Last run</span>
+            <span class="env-meta-value">3 hr ago</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Duration</span>
+            <span class="env-meta-value">19.7s</span>
+          </div>
+          <div class="env-meta-item">
+            <span class="env-meta-label">Run #</span>
+            <span class="env-meta-value">#29</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Last 10 runs</div>
+          <div class="run-dot-row">
+            <div class="run-dot" style="background:var(--warning)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--warning)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--danger)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+            <div class="run-dot" style="background:var(--warning)"></div>
+            <div class="run-dot" style="background:var(--success)"></div>
+          </div>
+        </div>
+        <a href="#" style="font-size:12px;font-weight:600;color:#92400E;text-decoration:none;text-align:center;padding:5px;border-top:1px solid var(--border-subtle);display:block">View ABN executions &#8594;</a>
+      </div>
+
+    </div>
+
+    <!-- Main content: Health | Release Readiness + Settings -->
+    <div class="grid-3" style="margin-bottom:20px">
+
+      <!-- Health + suite breakdown (left 2/3) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Health &amp; Suite Breakdown</span>
+          <select class="filter-select" style="font-size:12px;padding:4px 8px">
+            <option>All environments</option>
+            <option>DEV</option>
+            <option>REF</option>
+            <option>ABN</option>
+          </select>
+        </div>
+        <div class="card-body">
+
+          <!-- Mini bar chart -->
+          <div style="display:flex;gap:6px;align-items:flex-end;height:80px;margin-bottom:8px">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:100%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Mon</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:100%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Tue</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:10%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:80%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Wed</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:100%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Thu</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--warning);border-radius:3px 3px 0 0;height:8%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:88%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Fri</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:100%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Sat</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:100%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Sun</span>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Test Cases</div>
+            <div class="suite-row">
+              <span class="suite-name">TC-01 &nbsp;Homepage Load</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div></div>
+              <span class="suite-count" style="color:var(--success)">100%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">TC-02 &nbsp;Search &amp; Filter</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div></div>
+              <span class="suite-count" style="color:var(--success)">100%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">TC-03 &nbsp;Add to Cart</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div></div>
+              <span class="suite-count" style="color:var(--success)">100%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">TC-04 &nbsp;Variant Picker</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div></div>
+              <span class="suite-count" style="color:var(--success)">100%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">TC-05 &nbsp;Category Filters</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-warning" style="width:92%"></div></div></div>
+              <span class="suite-count" style="color:var(--warning)">92%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: release readiness + settings stacked -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- Release readiness -->
+        <div class="card">
+          <div class="card-header" style="padding-bottom:12px">
+            <span class="card-title">Release Readiness</span>
+            <span class="badge badge-warning">Almost Ready</span>
+          </div>
+          <div style="padding:12px 20px 6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:12px;color:var(--text-muted);font-weight:500">6 of 7 gates passed</span>
+              <span style="font-size:12px;font-weight:700;color:var(--warning)">85%</span>
+            </div>
+            <div class="progress" style="height:6px;margin-bottom:14px"><div class="progress-bar progress-warning" style="width:85%"></div></div>
+
+            <div class="gate-row">
+              <div class="gate-icon gate-ok">&#10003;</div>
+              <div class="gate-text">DEV passing <span class="gate-sub">(100%)</span></div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-ok">&#10003;</div>
+              <div class="gate-text">REF passing <span class="gate-sub">(100%)</span></div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-warn">!</div>
+              <div>
+                <div class="gate-text">ABN &ge; 95% <span class="gate-sub">(currently 92%)</span></div>
+                <div style="font-size:11px;color:var(--warning)">TC-05 is flaky in ABN</div>
+              </div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-ok">&#10003;</div>
+              <div class="gate-text">Test coverage 5/5</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-ok">&#10003;</div>
+              <div class="gate-text">No critical failures 24h</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-ok">&#10003;</div>
+              <div class="gate-text">PI 2026-Q2 coverage linked</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-icon gate-pend">&#8212;</div>
+              <div class="gate-text" style="color:var(--text-muted)">QA sign-off pending</div>
+            </div>
+          </div>
+          <div style="padding:10px 20px;border-top:1px solid var(--border-subtle)">
+            <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:12.5px">&#128394; Request Sign-off</button>
+          </div>
+        </div>
+
+        <!-- Project settings -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Project Settings</span>
+            <a href="project-galaxus-settings.html" class="btn btn-outline btn-sm">&#9998; Edit</a>
+          </div>
+          <div class="card-body" style="padding-top:8px">
+            <div class="setting-row">
+              <span class="setting-key">Repository</span>
+              <span class="setting-val" style="display:flex;align-items:center;gap:5px">
+                <span style="width:12px;height:12px;background:#0052CC;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:7px;font-weight:900;flex-shrink:0">B</span>
+                galaxus-e2e-tests
+              </span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Framework</span>
+              <span class="setting-val">Selenium + Python</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Browser</span>
+              <span class="setting-val">Chrome 149</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Base URL</span>
+              <span class="setting-val" style="font-family:monospace;font-size:11.5px">galaxus.ch</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Branch</span>
+              <code>main</code>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Schedule</span>
+              <span class="setting-val">Daily 02:00 UTC</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">PI</span>
+              <span class="setting-val">2026-Q2 &nbsp;<span style="color:var(--text-muted);font-weight:400">· Jun 18 release</span></span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-key">Team</span>
+              <span class="setting-val" style="display:flex;align-items:center;gap:6px">
+                <div class="avatar" style="width:20px;height:20px;font-size:9px">SR</div>
+                Sam Riolo (Admin)
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Next step: Set up test cases -->
+    <div class="step-banner">
+      <div style="flex:1">
+        <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Workflow Progress</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <div class="step-item step-done">&#10003; Project created</div>
+          <span class="step-arrow">&#8594;</span>
+          <div class="step-item step-done">&#10003; Repo connected</div>
+          <span class="step-arrow">&#8594;</span>
+          <div class="step-item step-done">&#10003; Envs configured</div>
+          <span class="step-arrow">&#8594;</span>
+          <div class="step-item step-active">&#9998; Test cases <span style="background:rgba(255,255,255,.25);border-radius:3px;padding:0 5px;margin-left:4px;font-size:11px">5</span></div>
+          <span class="step-arrow">&#8594;</span>
+          <div class="step-item step-todo">&#9881; CI Pipeline</div>
+          <span class="step-arrow">&#8594;</span>
+          <div class="step-item step-todo">&#128394; Release sign-off</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+        <a href="builder-galaxus.html" class="btn btn-primary">&#9998; Open Test Builder</a>
+        <a href="cases.html" class="btn btn-outline" style="text-align:center;justify-content:center">View all test cases &#8594;</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
