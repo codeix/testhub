@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Galaxus.ch Test Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .tb-layout { display: grid; grid-template-columns: 1fr 440px; flex: 1; min-height: 0; overflow: hidden; }
+
+    /* TC bar */
+    .tc-bar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; gap: 2px; flex-shrink: 0; overflow-x: auto; }
+    .tc-btn { padding: 9px 14px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: 'Inter',sans-serif; white-space: nowrap; transition: color .1s; }
+    .tc-btn:hover { color: var(--text); }
+    .tc-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tc-status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); padding-left: 8px; white-space: nowrap; }
+
+    /* Doc editor */
+    .doc-side { display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--border); overflow: hidden; }
+    .doc-scroll { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+    .doc-header { padding: 20px 30px 14px; border-bottom: 1px solid var(--border-subtle); }
+    .doc-title { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -.4px; line-height: 1.25; margin-bottom: 7px; }
+    .doc-goal { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 10px; }
+    .doc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
+    .doc-precond { margin: 10px 30px; padding: 9px 13px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+    .doc-precond code { font-family: 'SF Mono',monospace; font-size: 10.5px; background: #E2E8F0; padding: 1px 5px; border-radius: 3px; }
+    .doc-steps { padding: 4px 0 0; }
+    .doc-section { padding: 11px 30px 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-light); display: flex; align-items: center; gap: 8px; }
+    .doc-section::after { content:''; flex:1; height:1px; background: var(--border-subtle); }
+    .doc-step { display: flex; align-items: flex-start; gap: 10px; padding: 7px 30px 7px 20px; border-left: 3px solid transparent; cursor: pointer; transition: background .08s; }
+    .doc-step:hover { background: #F8FAFC; }
+    .doc-step.active { background: #EEF2FF; border-left-color: var(--primary); }
+    .doc-step.passed { opacity: .82; }
+    .doc-step-num { font-size: 11px; color: var(--text-light); font-weight: 600; width: 20px; text-align: right; flex-shrink: 0; margin-top: 3px; }
+    .doc-step.active .doc-step-num { color: var(--primary); font-weight: 800; }
+    .doc-badge { width: 20px; height: 20px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 2px; }
+    .doc-step-body { flex: 1; min-width: 0; }
+    .doc-step-text { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+    .doc-step.active .doc-step-text { color: var(--text); }
+    .doc-step-sel { font-size: 10.5px; color: var(--text-light); font-family: 'SF Mono',monospace; margin-top: 2px; display: none; }
+    .doc-step:hover .doc-step-sel, .doc-step.active .doc-step-sel { display: block; }
+    .doc-step.active .doc-step-sel { color: #818CF8; }
+    .doc-step-status { font-size: 12px; flex-shrink: 0; margin-top: 3px; width: 16px; text-align: center; }
+    .v { display:inline-flex; align-items:center; background:#F1F5F9; border:1px solid var(--border); border-radius:4px; padding:0 5px; font-size:12px; font-weight:600; color:var(--text); font-family:'SF Mono',monospace; vertical-align:middle; white-space:nowrap; }
+    .el { display:inline-flex; align-items:center; background:#EEF2FF; border:1px solid #C7D2FE; border-radius:4px; padding:1px 6px; font-size:12.5px; font-weight:600; color:var(--primary); vertical-align:middle; white-space:nowrap; }
+    .doc-step.active .v { background:#E0E7FF; border-color:#C7D2FE; color:var(--primary-dark); }
+    .doc-step.active .el { background:#DDD6FE; border-color:#A78BFA; color:#5B21B6; }
+    .doc-add { display:flex; align-items:center; gap:10px; padding:10px 30px 10px 20px; cursor:pointer; color:var(--text-light); transition:color .1s; }
+    .doc-add:hover { color:var(--primary); }
+    .doc-add-icon { width:20px; height:20px; border-radius:4px; border:1.5px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; }
+    .doc-add:hover .doc-add-icon { border-color:var(--primary); }
+
+    /* AI bar */
+    .tb-ai-bar { background:var(--bg); border-top:1px solid var(--border); padding:9px 14px; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .tb-ai-input { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 11px; font-size:13px; color:var(--text); font-family:'Inter',sans-serif; outline:none; transition:border-color .12s; }
+    .tb-ai-input::placeholder { color:var(--text-light); }
+    .tb-ai-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.1); }
+    .tb-ai-btn { background:var(--primary); color:#fff; border:none; border-radius:6px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; white-space:nowrap; }
+    .tb-ai-btn:hover { background:var(--primary-dark); }
+
+    /* Right panel */
+    .tb-right { display:flex; flex-direction:column; background:var(--surface); overflow:hidden; }
+    .tb-tabs { display:flex; border-bottom:1px solid var(--border); background:var(--bg); flex-shrink:0; }
+    .tb-tab { padding:9px 14px; font-size:12.5px; font-weight:600; color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent; background:none; border-top:none; border-left:none; border-right:none; font-family:'Inter',sans-serif; transition:color .1s; white-space:nowrap; }
+    .tb-tab.active { color:var(--primary); border-bottom-color:var(--primary); background:var(--surface); }
+    .tb-panel { flex:1; overflow:hidden; display:none; flex-direction:column; }
+    .tb-panel.active { display:flex; }
+
+    /* Browser */
+    .tb-browser-scroll { flex:1; overflow:auto; background:#D8DDE6; padding:14px; }
+    .tb-browser-frame { background:#fff; border-radius:8px; box-shadow:0 4px 24px rgba(0,0,0,.18); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+    .tb-chrome { background:#EBEBEB; border-bottom:1px solid #D0D0D0; padding:7px 12px; }
+    .tb-chrome-top { display:flex; align-items:center; gap:7px; }
+    .tb-dots { display:flex; gap:4px; }
+    .tb-dot { width:10px; height:10px; border-radius:50%; }
+    .tb-url { flex:1; background:#fff; border:1px solid #C8C8C8; border-radius:99px; padding:3px 10px; font-size:11px; display:flex; align-items:center; gap:5px; color:#374151; }
+
+    /* Galaxus header */
+    .gx-h { background:#0D1B2E; padding:0 16px; }
+    .gx-h-top { display:flex; align-items:center; gap:10px; padding:10px 0; }
+    .gx-logo { color:#fff; font-size:15px; font-weight:900; letter-spacing:-.5px; font-style:italic; text-transform:lowercase; flex-shrink:0; }
+    .gx-logo span { color:#00B6D3; }
+    .gx-search-bar { flex:1; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.15); border-radius:6px; padding:6px 11px; display:flex; align-items:center; gap:7px; }
+    .gx-search-bar.highlighted { border-color:#4F46E5; box-shadow:0 0 0 3px rgba(79,70,229,.3); animation:pulse-border 1.8s ease-in-out infinite; }
+    @keyframes pulse-border { 0%,100%{box-shadow:0 0 0 3px rgba(79,70,229,.3);}50%{box-shadow:0 0 0 6px rgba(79,70,229,.1);} }
+    .gx-search-icon { color:rgba(255,255,255,.5); font-size:12px; }
+    .gx-search-text { font-size:11.5px; }
+    .gx-search-placeholder { color:rgba(255,255,255,.35); }
+    .gx-search-typed { color:#fff; font-weight:500; }
+    .gx-h-icons { display:flex; gap:12px; flex-shrink:0; }
+    .gx-icon { color:rgba(255,255,255,.75); font-size:15px; cursor:pointer; }
+    .gx-cart-wrap { position:relative; }
+    .gx-cart-badge { position:absolute; top:-5px; right:-7px; background:#EF4444; color:#fff; width:14px; height:14px; border-radius:50%; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .gx-nav { display:flex; border-top:1px solid rgba(255,255,255,.07); }
+    .gx-nav a { color:rgba(255,255,255,.6); font-size:11px; font-weight:500; text-decoration:none; padding:7px 9px; white-space:nowrap; border-bottom:2px solid transparent; }
+    .gx-nav a.active { color:#fff; border-bottom-color:#00B6D3; }
+
+    /* Highlight overlay */
+    .hl-wrap { position:relative; }
+    .hl-wrap::before { content:''; position:absolute; inset:-4px; border:2px solid var(--primary); border-radius:6px; pointer-events:none; z-index:10; animation:pulse-border 1.8s ease-in-out infinite; box-shadow:0 0 0 3px rgba(79,70,229,.2); }
+    .hl-wrap::after { content:attr(data-label); position:absolute; top:-24px; left:0; background:var(--primary); color:#fff; font-size:9.5px; font-family:'SF Mono',monospace; font-weight:600; padding:2px 7px; border-radius:4px; white-space:nowrap; z-index:20; }
+
+    /* Code panel */
+    .tb-code-panel { flex:1; overflow:auto; padding:14px; background:#0D1117; }
+    .gcode { font-family:'SF Mono','Fira Code',monospace; font-size:11.5px; line-height:1.75; color:#C9D1D9; }
+    .gcode .kw { color:#79C0FF; } .gcode .fn { color:#D2A8FF; } .gcode .str { color:#A5D6FF; }
+    .gcode .cmt { color:#484F58; font-style:italic; } .gcode .hl { background:rgba(79,70,229,.22); display:block; border-radius:3px; padding:0 6px; margin:0 -6px; }
+
+    /* Output panel */
+    .tb-output { flex:1; overflow:auto; padding:14px; background:#0D1117; }
+    .ol { font-family:'SF Mono',monospace; font-size:11.5px; line-height:1.7; display:flex; gap:10px; }
+    .ots { color:#484F58; flex-shrink:0; } .opass { color:#3FB950; } .oinfo { color:#79C0FF; }
+    .run-sum { margin:0 0 12px; padding:9px 13px; background:rgba(63,185,80,.08); border:1px solid rgba(63,185,80,.2); border-radius:6px; display:flex; align-items:center; gap:10px; font-size:12px; font-family:'Inter',sans-serif; }
+    .run-sum .lbl { font-weight:700; color:#3FB950; } .run-sum .sub { color:#484F58; margin-left:auto; font-size:11px; }
+
+    /* Product page helpers */
+    .gx-bc { padding:8px 16px; font-size:10px; color:#9CA3AF; } .gx-bc a { color:#0D1B2E; text-decoration:none; }
+    .gx-prod { display:grid; grid-template-columns:1fr 1fr; }
+    .gx-prod-img { background:linear-gradient(145deg,#F0F4F8,#E2E8F0); min-height:155px; display:flex; align-items:center; justify-content:center; font-size:48px; color:#94A3B8; margin:8px; border-radius:8px; position:relative; }
+    .gx-sale { position:absolute; top:8px; left:8px; background:#EF4444; color:#fff; font-size:9px; font-weight:700; padding:1px 5px; border-radius:3px; }
+    .gx-prod-info { padding:10px 14px 10px 6px; }
+    .gx-brand { font-size:9px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:.07em; margin-bottom:3px; }
+    .gx-pname { font-size:13px; font-weight:800; color:#0D1B2E; margin-bottom:4px; line-height:1.25; letter-spacing:-.2px; }
+    .gx-stars { color:#F59E0B; font-size:10px; margin-bottom:6px; }
+    .gx-price { font-size:18px; font-weight:900; color:#0D1B2E; letter-spacing:-.4px; margin-bottom:3px; }
+    .gx-old { font-size:11px; color:#9CA3AF; text-decoration:line-through; margin-left:5px; font-weight:400; }
+    .gx-delivery { display:flex; align-items:center; gap:4px; font-size:11px; color:#059669; font-weight:600; margin-bottom:10px; }
+    .gx-lbl { font-size:9px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; }
+    .gx-options { display:flex; gap:5px; margin-bottom:9px; flex-wrap:wrap; }
+    .gx-opt { padding:4px 9px; border-radius:5px; border:1.5px solid #D1D5DB; background:#fff; font-size:11px; font-weight:600; cursor:pointer; color:#374151; }
+    .gx-opt.on { border-color:#0D1B2E; background:#F8FAFC; color:#0D1B2E; }
+    .gx-opt.hl-opt { border-color:#4F46E5; background:#EEF2FF; color:#4F46E5; box-shadow:0 0 0 3px rgba(79,70,229,.15); animation:pulse-border 1.8s ease-in-out infinite; }
+    .gx-sw { width:18px; height:18px; border-radius:50%; cursor:pointer; border:2px solid transparent; display:inline-block; }
+    .gx-sw.on { box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #0D1B2E; }
+    .gx-atc-wrap { position:relative; padding-top:22px; margin-bottom:6px; }
+    .gx-atc-tip { position:absolute; top:0; left:0; background:var(--primary); color:#fff; font-size:9.5px; font-family:'SF Mono',monospace; font-weight:600; padding:2px 7px; border-radius:4px; white-space:nowrap; display:flex; align-items:center; gap:5px; }
+    .gx-atc-tip .sr { background:rgba(255,255,255,.2); border-radius:3px; padding:0 4px; }
+    .gx-atc { width:100%; padding:9px; background:#0D1B2E; color:#fff; border:2px solid #1E3A5F; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; animation:pulse-shadow 1.8s ease-in-out infinite; }
+    @keyframes pulse-shadow { 0%,100%{box-shadow:0 0 0 4px rgba(13,27,46,.15);}50%{box-shadow:0 0 0 8px rgba(13,27,46,.04);} }
+    .gx-wish { width:100%; padding:7px; border:1.5px solid #E2E8F0; border-radius:6px; background:#fff; font-size:11px; font-weight:600; color:#374151; cursor:pointer; font-family:inherit; margin-top:5px; }
+
+    /* Category page */
+    .gx-cat { display:grid; grid-template-columns:140px 1fr; }
+    .gx-filters { padding:10px; border-right:1px solid #F1F5F9; }
+    .gx-filter-group { margin-bottom:12px; }
+    .gx-filter-title { font-size:10px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px; }
+    .gx-filter-opt { display:flex; align-items:center; gap:6px; padding:3px 4px; border-radius:4px; cursor:pointer; font-size:11px; color:#374151; }
+    .gx-filter-opt:hover { background:#F3F4F6; }
+    .gx-filter-opt.hl-filter { background:#EEF2FF; color:var(--primary); font-weight:600; border:1px solid #C7D2FE; animation:pulse-border 1.8s ease-in-out infinite; box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+    .gx-filter-cb { width:12px; height:12px; border:1.5px solid #D1D5DB; border-radius:3px; flex-shrink:0; }
+    .gx-filter-opt.hl-filter .gx-filter-cb { background:var(--primary); border-color:var(--primary); }
+    .gx-active-filter { display:inline-flex; align-items:center; gap:5px; background:#EEF2FF; border:1px solid #C7D2FE; border-radius:99px; padding:2px 8px; font-size:10.5px; font-weight:600; color:var(--primary); margin-bottom:6px; }
+    .gx-active-filter .rm { cursor:pointer; color:#818CF8; font-size:12px; }
+    .gx-products { padding:8px; }
+    .gx-prod-count { font-size:11px; color:#64748B; margin-bottom:8px; font-weight:500; }
+    .gx-prod-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    .gx-prod-tile { border:1px solid #F1F5F9; border-radius:6px; padding:7px; cursor:pointer; }
+    .gx-prod-tile:hover { border-color:#E2E8F0; }
+    .gx-tile-img { background:linear-gradient(135deg,#F8FAFC,#EEF2FF); border-radius:4px; height:60px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:5px; }
+    .gx-tile-name { font-size:10px; font-weight:600; color:#0D1B2E; line-height:1.3; margin-bottom:3px; }
+    .gx-tile-price { font-size:11px; font-weight:800; color:#0D1B2E; }
+
+    /* Search results page */
+    .gx-results { display:grid; grid-template-columns:140px 1fr; }
+    .gx-sort-bar { display:flex; align-items:center; gap:8px; padding:8px; border-bottom:1px solid #F1F5F9; font-size:11px; color:#374151; }
+    .gx-sort-label { font-weight:600; }
+    .gx-sort-sel { font-size:11px; padding:3px 7px; border:1px solid #D1D5DB; border-radius:4px; }
+    .gx-result-count { color:#64748B; margin-left:auto; font-size:10.5px; }
+  </style>
+</head>
+<body class="builder-body">
+
+<!-- Top bar -->
+<header class="builder-topbar">
+  <div class="topbar-breadcrumb" style="font-size:12.5px">
+    <a href="index.html" style="color:var(--text-muted);text-decoration:none" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+    <span class="sep">/</span>
+    <span class="page">Galaxus.ch</span>
+    <span class="sep">/</span>
+    <span class="sub">Test Builder</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;margin-left:10px">
+    <div style="width:7px;height:7px;border-radius:50%;background:#10B981"></div>
+    <span style="font-size:11.5px;color:var(--text-muted)">Chrome 149 · ChromeDriver 149 · Base: https://www.galaxus.ch</span>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <select class="filter-select" style="font-size:12px;padding:5px 10px"><option>Selenium</option><option>Playwright</option></select>
+    <select class="filter-select" style="font-size:12px;padding:5px 10px"><option>Python</option><option>TypeScript</option></select>
+    <div style="width:1px;height:20px;background:var(--border)"></div>
+    <button class="btn btn-outline" style="font-size:12.5px" onclick="switchTab('output')">&#9654; Run</button>
+    <button class="btn btn-primary" style="font-size:12.5px">&#10003; Save</button>
+  </div>
+</header>
+
+<!-- TC selector -->
+<div class="tc-bar">
+  <button class="tc-btn" onclick="selectTC(0,this)">TC-01 <span style="opacity:.55;font-weight:400">Homepage</span></button>
+  <button class="tc-btn" onclick="selectTC(1,this)">TC-02 <span style="opacity:.55;font-weight:400">Search</span></button>
+  <button class="tc-btn active" onclick="selectTC(2,this)">TC-03 <span style="opacity:.55;font-weight:400">Add to Cart</span></button>
+  <button class="tc-btn" onclick="selectTC(3,this)">TC-04 <span style="opacity:.55;font-weight:400">Variant Picker</span></button>
+  <button class="tc-btn" onclick="selectTC(4,this)">TC-05 <span style="opacity:.55;font-weight:400">Category Filter</span></button>
+  <div class="tc-status" id="tc-status">
+    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--success)"></span>
+    30 steps &middot; last run passed &middot; 18.3s
+  </div>
+</div>
+
+<!-- Main -->
+<div class="tb-layout">
+
+  <!-- LEFT: document editor -->
+  <div class="doc-side">
+    <div class="doc-scroll">
+      <div class="doc-header">
+        <div class="doc-title" id="doc-title">TC-03 — Full Add-to-Cart Flow</div>
+        <div class="doc-goal" id="doc-goal">Verify a product can be found via search, opened, added to cart with the correct variant, confirmed via modal, and correctly appears in the cart with the right price and item details.</div>
+        <div class="doc-meta">
+          <span>&#127760; https://www.galaxus.ch</span>
+          <span style="color:var(--border)">&#8226;</span>
+          <span style="display:inline-flex;align-items:center;gap:4px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--success)"></span> Last run passed</span>
+          <span style="color:var(--border)">&#8226;</span>
+          <span>&#128197; Explored 2026-05-28</span>
+        </div>
+      </div>
+      <div class="doc-precond" id="doc-precond">
+        <strong>Preconditions:</strong> Fresh browser session · no cookies · empty cart · Chrome with
+        <code>--disable-blink-features=AutomationControlled</code> · <code>navigator.webdriver</code> patched to <code>undefined</code>
+      </div>
+      <div class="doc-steps" id="doc-steps"></div>
+    </div>
+    <div class="tb-ai-bar">
+      <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap">&#10024; AI</span>
+      <input class="tb-ai-input" type="text" id="ai-input" placeholder='Describe a step — e.g. "verify the product image is visible"' />
+      <button class="tb-ai-btn">&#9998; Generate</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: panels -->
+  <div class="tb-right">
+    <div class="tb-tabs">
+      <button class="tb-tab active" onclick="switchTab('browser')">&#127760; Preview</button>
+      <button class="tb-tab" onclick="switchTab('code')">&#10092;&#10093; Generated</button>
+      <button class="tb-tab" onclick="switchTab('output')">&#9654; Output</button>
+    </div>
+
+    <!-- Browser panel -->
+    <div id="panel-browser" class="tb-panel active">
+      <div id="preview-label" style="padding:7px 12px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-size:12px;color:var(--text-muted)">
+        Previewing <strong style="color:var(--primary);margin:0 4px">Step 16</strong> — Click the Add to cart button
+        <span style="font-size:11px;font-weight:600">Desktop 1280×720</span>
+      </div>
+      <div class="tb-browser-scroll">
+        <div class="tb-browser-frame">
+          <div class="tb-chrome">
+            <div class="tb-chrome-top">
+              <div class="tb-dots">
+                <div class="tb-dot" style="background:#FF5F57"></div>
+                <div class="tb-dot" style="background:#FEBC2E"></div>
+                <div class="tb-dot" style="background:#28C840"></div>
+              </div>
+              <div class="tb-url" id="preview-url">
+                <span style="color:#10B981;font-size:10px">&#128274;</span>
+                <span id="url-text">www.galaxus.ch/en/s1/product/logitech-mx-anywhere-3s-wireless-mouse</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 browser previews, shown/hidden per TC -->
+
+          <!-- TC-01: Homepage, search input highlighted -->
+          <div id="prev-0" style="display:none;background:#fff;color:#111827">
+            <div class="gx-h">
+              <div class="gx-h-top">
+                <div class="gx-logo">g<span>a</span>laxus</div>
+                <div class="gx-search-bar highlighted" data-label='input[name="q"] · Step 3' style="position:relative">
+                  <span class="gx-search-icon">&#128269;</span>
+                  <span class="gx-search-placeholder">What are you looking for?</span>
+                  <span style="position:absolute;top:-22px;left:0;background:var(--primary);color:#fff;font-size:9.5px;font-family:'SF Mono',monospace;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap">input[name="q"] &nbsp;&#9654; Step 3</span>
+                </div>
+                <div class="gx-h-icons">
+                  <span class="gx-icon" style="font-size:11px;padding:4px 8px;border:1px solid rgba(255,255,255,.2);border-radius:5px;color:#fff;font-weight:600">Sign in</span>
+                  <span class="gx-icon" style="font-size:11px;padding:4px 8px;border:1px solid rgba(255,255,255,.2);border-radius:5px;color:#fff;font-weight:600">Menu</span>
+                  <div class="gx-cart-wrap"><span class="gx-icon">&#128722;</span><div class="gx-cart-badge">0</div></div>
+                </div>
+              </div>
+              <div class="gx-nav">
+                <a href="#">IT + Multimedia</a><a href="#">Home + Kitchen</a><a href="#">Sports</a>
+                <a href="#">Fashion</a><a href="#">Supermarket</a><a href="#">Sale</a>
+              </div>
+            </div>
+            <div style="padding:16px;background:#F8FAFC">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+                <div style="background:#fff;border-radius:8px;padding:12px;text-align:center;border:1px solid #E2E8F0"><div style="font-size:24px">&#128187;</div><div style="font-size:10px;font-weight:600;color:#374151;margin-top:4px">IT + Multimedia</div></div>
+                <div style="background:#fff;border-radius:8px;padding:12px;text-align:center;border:1px solid #E2E8F0"><div style="font-size:24px">&#127968;</div><div style="font-size:10px;font-weight:600;color:#374151;margin-top:4px">Home + Kitchen</div></div>
+                <div style="background:#fff;border-radius:8px;padding:12px;text-align:center;border:1px solid #E2E8F0"><div style="font-size:24px">&#9917;</div><div style="font-size:10px;font-weight:600;color:#374151;margin-top:4px">Sports</div></div>
+              </div>
+              <div style="background:#fff;border-radius:8px;padding:10px 14px;border:1px solid #E2E8F0;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-size:10px;font-weight:700;color:#EF4444">SALE — Ends Sunday</div><div style="font-size:12px;font-weight:700;margin-top:2px">Up to 40% discount on Electronics</div></div>
+                <div style="font-size:20px">&#9889;</div>
+              </div>
+              <div style="background:#fff;border-radius:8px;padding:10px 14px;border:1px solid #E2E8F0;margin-bottom:8px">
+                <div style="font-size:10px;font-weight:700;color:#64748B;margin-bottom:6px">NEWS + TRENDS</div>
+                <a href="#" style="font-size:12px;font-weight:600;color:#0D1B2E;text-decoration:none">Guide: Best Laptops 2026 — our Product test winners</a>
+              </div>
+              <div style="text-align:center;padding:12px"><button style="padding:8px 20px;border:1px solid #D1D5DB;border-radius:6px;background:#fff;font-size:11.5px;font-weight:600;cursor:pointer">Show more</button></div>
+            </div>
+          </div>
+
+          <!-- TC-02: Homepage with "laptop" typed, search highlighted -->
+          <div id="prev-1" style="display:none;background:#fff;color:#111827">
+            <div class="gx-h">
+              <div class="gx-h-top">
+                <div class="gx-logo">g<span>a</span>laxus</div>
+                <div class="gx-search-bar highlighted" style="position:relative">
+                  <span class="gx-search-icon">&#128269;</span>
+                  <span class="gx-search-typed">laptop</span>
+                  <span style="display:inline-block;width:1px;height:14px;background:#fff;animation:blink 1s step-end infinite;margin-left:1px;vertical-align:middle"></span>
+                  <span style="position:absolute;top:-22px;left:0;background:var(--primary);color:#fff;font-size:9.5px;font-family:'SF Mono',monospace;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap">input[name="q"] · send_keys("laptop") &nbsp;&#9654; Step 5</span>
+                </div>
+                <div class="gx-h-icons">
+                  <span class="gx-icon" style="font-size:11px;padding:4px 8px;border:1px solid rgba(255,255,255,.2);border-radius:5px;color:#fff;font-weight:600">Sign in</span>
+                  <div class="gx-cart-wrap"><span class="gx-icon">&#128722;</span><div class="gx-cart-badge">0</div></div>
+                </div>
+              </div>
+              <div class="gx-nav"><a href="#">IT + Multimedia</a><a href="#">Home + Kitchen</a><a href="#">Sports</a><a href="#">Fashion</a><a href="#">Supermarket</a><a href="#">Sale</a></div>
+            </div>
+            <!-- Autocomplete dropdown -->
+            <div style="background:#fff;border-top:1px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,.1)">
+              <div style="padding:6px 0">
+                <div style="padding:7px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#F1F5F9"><span style="color:#64748B;font-size:12px">&#128269;</span><span style="font-size:13px;font-weight:600">laptop</span><span style="font-size:11px;color:#94A3B8;margin-left:auto">7,587 results</span></div>
+                <div style="padding:7px 16px;display:flex;align-items:center;gap:10px;cursor:pointer"><span style="color:#64748B;font-size:12px">&#128269;</span><span style="font-size:13px">laptop apple macbook</span></div>
+                <div style="padding:7px 16px;display:flex;align-items:center;gap:10px;cursor:pointer"><span style="color:#64748B;font-size:12px">&#128269;</span><span style="font-size:13px">laptop lenovo thinkpad</span></div>
+                <div style="padding:7px 16px;display:flex;align-items:center;gap:10px;cursor:pointer"><span style="color:#64748B;font-size:12px">&#128269;</span><span style="font-size:13px">laptop stand</span></div>
+              </div>
+            </div>
+            <style>@keyframes blink { 0%,100%{opacity:1;}50%{opacity:0;} }</style>
+          </div>
+
+          <!-- TC-03: Logitech product page, Add to cart highlighted -->
+          <div id="prev-2" style="background:#fff;color:#111827">
+            <div class="gx-h">
+              <div class="gx-h-top">
+                <div class="gx-logo">g<span>a</span>laxus</div>
+                <div class="gx-search-bar"><span class="gx-search-icon">&#128269;</span><span class="gx-search-placeholder">What are you looking for?</span></div>
+                <div class="gx-h-icons"><span class="gx-icon">&#128100;</span><div class="gx-cart-wrap"><span class="gx-icon">&#128722;</span><div class="gx-cart-badge">0</div></div></div>
+              </div>
+              <div class="gx-nav"><a href="#">IT + Multimedia</a><a href="#">Home + Kitchen</a><a href="#">Sports</a><a href="#">Fashion</a><a href="#">Supermarket</a><a href="#">Sale</a></div>
+            </div>
+            <div class="gx-bc"><a href="#">IT + Multimedia</a> › <a href="#">Mice</a> › Logitech MX Anywhere 3S</div>
+            <div class="gx-prod">
+              <div style="padding:8px"><div class="gx-prod-img"><span>&#128432;</span></div></div>
+              <div class="gx-prod-info">
+                <div class="gx-brand">Logitech</div>
+                <div class="gx-pname">MX Anywhere 3S Wireless Mouse, Graphite</div>
+                <div class="gx-stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span style="color:#9CA3AF;font-size:9px">(312)</span></div>
+                <div class="gx-price">CHF 79.–</div>
+                <div class="gx-delivery">&#10003;&nbsp; In stock — Delivered by Thursday</div>
+                <div class="gx-atc-wrap">
+                  <div class="gx-atc-tip">button[text="Add to cart"] <span class="sr">Step 16</span></div>
+                  <button class="gx-atc">Add to cart</button>
+                </div>
+                <button class="gx-wish">&#9825;&nbsp; Save to wishlist</button>
+                <div style="margin-top:8px;font-size:10px;color:#64748B;line-height:1.8">
+                  <div><b>Connection:</b> Bluetooth · USB receiver</div>
+                  <div><b>DPI:</b> 200–8000 &nbsp;·&nbsp; <b>Battery:</b> 70 days</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TC-04: MacBook Air page, 24 GB option highlighted -->
+          <div id="prev-3" style="display:none;background:#fff;color:#111827">
+            <div class="gx-h">
+              <div class="gx-h-top">
+                <div class="gx-logo">g<span>a</span>laxus</div>
+                <div class="gx-search-bar"><span class="gx-search-icon">&#128269;</span><span class="gx-search-placeholder">What are you looking for?</span></div>
+                <div class="gx-h-icons"><span class="gx-icon">&#128100;</span><div class="gx-cart-wrap"><span class="gx-icon">&#128722;</span><div class="gx-cart-badge">0</div></div></div>
+              </div>
+              <div class="gx-nav"><a href="#" class="active">IT + Multimedia</a><a href="#">Home + Kitchen</a><a href="#">Sports</a><a href="#">Fashion</a><a href="#">Supermarket</a><a href="#">Sale</a></div>
+            </div>
+            <div class="gx-bc"><a href="#">IT + Multimedia</a> › <a href="#">Notebooks</a> › Apple MacBook Air 2025</div>
+            <div class="gx-prod">
+              <div style="padding:8px"><div class="gx-prod-img" style="font-size:44px">&#128187;</div></div>
+              <div class="gx-prod-info">
+                <div class="gx-brand">Apple</div>
+                <div class="gx-pname">MacBook Air 13" M4 — 512 GB / 16 GB / Midnight</div>
+                <div class="gx-stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span style="color:#9CA3AF;font-size:9px">(84)</span></div>
+                <div class="gx-price">CHF 800.–</div>
+                <div class="gx-delivery">&#10003;&nbsp; In stock — Delivered by Thursday</div>
+                <div class="gx-lbl">Colour</div>
+                <div class="gx-options" style="margin-bottom:9px">
+                  <div class="gx-opt on">Midnight</div>
+                  <div class="gx-opt">Sky blue</div>
+                  <div class="gx-opt">Starlight</div>
+                </div>
+                <div class="gx-lbl">Display</div>
+                <div class="gx-options">
+                  <div class="gx-opt on">13.60"</div>
+                  <div class="gx-opt">15.30"</div>
+                </div>
+                <div class="gx-lbl">RAM</div>
+                <div class="gx-options" style="position:relative">
+                  <div class="gx-opt on">16 GB</div>
+                  <div class="gx-opt hl-opt" style="position:relative">
+                    24 GB
+                    <span style="position:absolute;top:-22px;left:0;background:var(--primary);color:#fff;font-size:9.5px;font-family:'SF Mono',monospace;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap">button[text="24 GB"] · Step 8</span>
+                  </div>
+                </div>
+                <div class="gx-lbl">Storage</div>
+                <div class="gx-options">
+                  <div class="gx-opt">256 GB</div>
+                  <div class="gx-opt on">512 GB</div>
+                  <div class="gx-opt">1000 GB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TC-05: IT+Multimedia > Notebooks, Apple filter highlighted -->
+          <div id="prev-4" style="display:none;background:#fff;color:#111827">
+            <div class="gx-h">
+              <div class="gx-h-top">
+                <div class="gx-logo">g<span>a</span>laxus</div>
+                <div class="gx-search-bar"><span class="gx-search-icon">&#128269;</span><span class="gx-search-placeholder">What are you looking for?</span></div>
+                <div class="gx-h-icons"><span class="gx-icon">&#128100;</span><div class="gx-cart-wrap"><span class="gx-icon">&#128722;</span><div class="gx-cart-badge">0</div></div></div>
+              </div>
+              <div class="gx-nav"><a href="#" class="active">IT + Multimedia</a><a href="#">Home + Kitchen</a><a href="#">Sports</a><a href="#">Fashion</a><a href="#">Supermarket</a><a href="#">Sale</a></div>
+            </div>
+            <div class="gx-bc"><a href="#">IT + Multimedia</a> › <a href="#">Notebooks</a></div>
+            <div class="gx-cat">
+              <div class="gx-filters">
+                <div class="gx-filter-group">
+                  <div class="gx-filter-title">Brand</div>
+                  <div class="gx-filter-opt hl-filter" style="position:relative">
+                    <div class="gx-filter-cb"></div> Apple
+                    <span style="position:absolute;top:-22px;left:0;background:var(--primary);color:#fff;font-size:9.5px;font-family:'SF Mono',monospace;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap;z-index:10">filter[text="Apple"] · Step 18</span>
+                  </div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> Lenovo</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> HP</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> Asus</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> Microsoft</div>
+                </div>
+                <div class="gx-filter-group">
+                  <div class="gx-filter-title">Memory</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> 8 GB</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> 16 GB</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> 32 GB</div>
+                </div>
+                <div class="gx-filter-group">
+                  <div class="gx-filter-title">Price</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> CHF 0–500</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> CHF 500–1000</div>
+                  <div class="gx-filter-opt"><div class="gx-filter-cb"></div> CHF 1000+</div>
+                </div>
+              </div>
+              <div class="gx-products">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                  <div class="gx-prod-count">7,587 products</div>
+                  <div style="margin-left:auto;font-size:11px;color:#64748B">Sort by: <select class="gx-sort-sel"><option>Relevance</option></select></div>
+                </div>
+                <div class="gx-prod-grid">
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">MacBook Air 13" M4</div><div class="gx-tile-price">CHF 800.–</div></div>
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">Lenovo ThinkPad X1</div><div class="gx-tile-price">CHF 1299.–</div></div>
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">HP EliteBook 840</div><div class="gx-tile-price">CHF 949.–</div></div>
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">MacBook Pro 14" M4</div><div class="gx-tile-price">CHF 2099.–</div></div>
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">Asus ZenBook 14</div><div class="gx-tile-price">CHF 699.–</div></div>
+                  <div class="gx-prod-tile"><div class="gx-tile-img">&#128187;</div><div class="gx-tile-name">Surface Laptop 5</div><div class="gx-tile-price">CHF 1199.–</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /browser-frame -->
+      </div>
+    </div>
+
+    <!-- Code panel -->
+    <div id="panel-code" class="tb-panel">
+      <div style="padding:9px 14px;border-bottom:1px solid #21262D;background:#161B22;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span id="code-lang" style="font-size:11.5px;font-weight:700;color:#8B949E">&#9654; Selenium · Python</span>
+        <button class="btn btn-outline btn-sm" style="font-size:11px;background:#161B22;border-color:#30363D;color:#8B949E">&#128203; Copy</button>
+      </div>
+      <div class="tb-code-panel"><div class="gcode" id="code-body"></div></div>
+    </div>
+
+    <!-- Output panel -->
+    <div id="panel-output" class="tb-panel">
+      <div style="padding:8px 14px;border-bottom:1px solid #21262D;background:#161B22;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span id="out-summary" style="font-size:11.5px;font-weight:700;color:#3FB950">&#10003; Last run passed · 18.3s</span>
+        <button class="btn btn-outline btn-sm" style="font-size:11px;background:#161B22;border-color:#30363D;color:#8B949E">&#9654; Run again</button>
+      </div>
+      <div class="tb-output" id="out-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Step badge presets ──
+const B = {
+  nav:    ['#DBEAFE','#1E40AF','→'],
+  wait:   ['#F1F5F9','#64748B','⏱'],
+  click:  ['#EEF2FF','#4338CA','▶'],
+  assert: ['#D1FAE5','#065F46','✓'],
+  fill:   ['#FEF3C7','#92400E','✎'],
+  store:  ['#F1F5F9','#64748B','📋'],
+  scroll: ['#EEF2FF','#4338CA','↓'],
+};
+
+// ── All 5 TCs ──
+const TCS = [
+  // ── TC-01 ──
+  {
+    id:'TC-01', title:'TC-01 — Homepage Critical Elements',
+    goal:'Verify the homepage loads completely with all navigation, search, and interactive elements present and functional.',
+    precond:'Fresh browser session (no cookies, no cart) · Internet connection available',
+    stepCount:13, runTime:'3.2s', activeStep:3,
+    previewLabel:'Step 3 — Verify the search bar is visible',
+    urlText:'www.galaxus.ch',
+    prevId:'prev-0',
+    sections:[
+      { label:'Load', steps:[
+        {t:'nav',   tx:'Open <span class="el">galaxus.ch</span>',                                                         sel:'driver.get("https://www.galaxus.ch")',                                    s:'passed'},
+        {t:'wait',  tx:'Wait for the title to equal <span class="v">"galaxus.ch – pretty much everything"</span>',        sel:'WebDriverWait until title == "galaxus.ch – pretty much everything"',      s:'passed'},
+      ]},
+      { label:'Header elements', steps:[
+        {t:'assert',tx:'Verify the <span class="el">search bar</span> is visible with placeholder <span class="v">"What are you looking for?"</span>', sel:'assert find(input[name="q"]).is_displayed() and placeholder == "What are you looking for?"', s:'active'},
+        {t:'assert',tx:'Verify the <span class="el">image search input</span> is present (<span class="v">input[name="picture"]</span>)',               sel:'assert find(input[name="picture"]) is not None',                                          s:''},
+        {t:'assert',tx:'Verify the <span class="el">Sign in</span> button is present',                                    sel:'assert find(button[text="Sign in"]).is_displayed()',                       s:''},
+        {t:'assert',tx:'Verify the <span class="el">Menu</span> button is present',                                       sel:'assert find(button[text="Menu"]).is_displayed()',                          s:''},
+        {t:'assert',tx:'Verify the <span class="el">cart button</span> is present (<span class="v">aria-label</span> containing <span class="v">"art"</span>)', sel:'assert find([aria-label*="art"]).is_displayed()',                           s:''},
+      ]},
+      { label:'Navigation', steps:[
+        {t:'assert',tx:'Verify the nav contains links for <span class="el">IT + Multimedia</span>, <span class="el">Home + Kitchen</span>, <span class="el">Sports</span>, <span class="el">Fashion</span>, <span class="el">Supermarket</span>, <span class="el">Sale</span>', sel:'assert all 6 nav links present and visible', s:''},
+      ]},
+      { label:'Content checks', steps:[
+        {t:'assert',tx:'Verify at least one promo section is visible (text containing <span class="v">"discount"</span> or <span class="v">"Ends"</span>)',                                  sel:'assert "discount" in body.text or "Ends" in body.text',           s:''},
+        {t:'assert',tx:'Verify at least one editorial link is visible (text containing <span class="v">"News + Trends"</span>, <span class="v">"Guide"</span>, or <span class="v">"Product test"</span>)', sel:'assert any editorial link visible',                      s:''},
+        {t:'assert',tx:'Verify the <span class="el">Show more</span> button is visible at the bottom',                   sel:'assert find(button[text="Show more"]).is_displayed()',             s:''},
+        {t:'assert',tx:'Verify the page has more than <span class="v">100</span> links',                                  sel:'assert len(driver.find_elements(By.TAG_NAME, "a")) > 100',         s:''},
+        {t:'assert',tx:'Verify the page has more than <span class="v">50</span> images',                                  sel:'assert len(driver.find_elements(By.TAG_NAME, "img")) > 50',        s:''},
+      ]},
+    ],
+    code:`<span class="cmt"># TC-01 — Homepage Critical Elements</span>
+&nbsp;
+driver.<span class="fn">get</span>(<span class="str">"https://www.galaxus.ch"</span>)
+wait.<span class="fn">until</span>(EC.<span class="fn">title_is</span>(<span class="str">"galaxus.ch – pretty much everything"</span>))
+&nbsp;
+<span class="hl"><span class="cmt"># Step 3 — assert search bar visible  ← active</span>
+q = driver.<span class="fn">find_element</span>(By.NAME, <span class="str">"q"</span>)
+<span class="kw">assert</span> q.<span class="fn">is_displayed</span>()
+<span class="kw">assert</span> q.<span class="fn">get_attribute</span>(<span class="str">"placeholder"</span>) == <span class="str">"What are you looking for?"</span></span>
+&nbsp;
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.NAME, <span class="str">"picture"</span>)
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Sign in')]"</span>)
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Menu')]"</span>)
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[aria-label*='art']"</span>)
+&nbsp;
+<span class="kw">for</span> label <span class="kw">in</span> [<span class="str">"IT + Multimedia"</span>, <span class="str">"Home + Kitchen"</span>, <span class="str">"Sports"</span>, <span class="str">"Fashion"</span>, <span class="str">"Supermarket"</span>, <span class="str">"Sale"</span>]:
+    <span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.LINK_TEXT, label)
+&nbsp;
+body = driver.page_source
+<span class="kw">assert</span> <span class="str">"discount"</span> <span class="kw">in</span> body <span class="kw">or</span> <span class="str">"Ends"</span> <span class="kw">in</span> body
+<span class="kw">assert</span> any(kw <span class="kw">in</span> body <span class="kw">for</span> kw <span class="kw">in</span> [<span class="str">"News + Trends"</span>, <span class="str">"Guide"</span>, <span class="str">"Product test"</span>])
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Show more')]"</span>)
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.TAG_NAME, <span class="str">"a"</span>)) > <span class="str">100</span>
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.TAG_NAME, <span class="str">"img"</span>)) > <span class="str">50</span>`,
+    output:[
+      ['00:00.000','info','TC-01 — Homepage Critical Elements'],
+      ['00:00.041','info','  ▷ Open galaxus.ch'],
+      ['00:01.892','pass','  ✓ 1851ms'],
+      ['00:01.893','info','  ▷ Wait for title "galaxus.ch – pretty much everything"'],
+      ['00:02.104','pass','  ✓ 211ms'],
+      ['00:02.105','info','  ▷ Verify search bar visible with correct placeholder'],
+      ['00:02.118','pass','  ✓ 13ms — input[name="q"] visible, placeholder matches'],
+      ['00:02.119','info','  ▷ Verify image search input present'],
+      ['00:02.131','pass','  ✓ 12ms'],
+      ['00:02.132','info','  ▷ Verify Sign in / Menu / cart buttons'],
+      ['00:02.158','pass','  ✓ 26ms — all 3 present'],
+      ['00:02.159','info','  ▷ Verify 6 navigation links'],
+      ['00:02.178','pass','  ✓ 19ms — IT+Multimedia, Home+Kitchen, Sports, Fashion, Supermarket, Sale'],
+      ['00:02.179','info','  ▷ Verify promo section, editorial content, Show more'],
+      ['00:02.204','pass','  ✓ 25ms'],
+      ['00:02.205','info','  ▷ Verify >100 links and >50 images'],
+      ['00:02.231','pass','  ✓ 26ms — 187 links, 64 images'],
+      ['00:02.231','pass','✓ 1 passed (2.2s)'],
+    ]
+  },
+
+  // ── TC-02 ──
+  {
+    id:'TC-02', title:'TC-02 — Product Search and Result Validation',
+    goal:'Verify the search flow works end-to-end: typing a query, submitting the form, landing on the results page, and confirming relevant products are listed with prices.',
+    precond:'Browser already on https://www.galaxus.ch',
+    stepCount:18, runTime:'5.8s', activeStep:5,
+    previewLabel:'Step 5 — Type "laptop" in the search bar',
+    urlText:'www.galaxus.ch',
+    prevId:'prev-1',
+    sections:[
+      { label:'Navigate', steps:[
+        {t:'nav',   tx:'Open <span class="el">galaxus.ch</span>',                                           sel:'driver.get("https://www.galaxus.ch")',                    s:'passed'},
+        {t:'wait',  tx:'Wait for the title to contain <span class="v">"galaxus"</span>',                    sel:'WebDriverWait until "galaxus" in driver.title',           s:'passed'},
+        {t:'click', tx:'Locate the <span class="el">search input</span> (<span class="v">input[name="q"]</span>)',   sel:'search = driver.find_element(By.NAME, "q")',       s:'passed'},
+        {t:'click', tx:'Click the search input to focus it',                                                sel:'search.click()',                                          s:'passed'},
+      ]},
+      { label:'Type and submit', steps:[
+        {t:'fill',  tx:'Type <span class="v">"laptop"</span> in the search bar',                            sel:'search.send_keys("laptop")',                              s:'active'},
+        {t:'store', tx:'Get the form element wrapping the search input',                                    sel:'form = execute_script("return arguments[0].closest(\'form\')", search)', s:''},
+        {t:'assert',tx:'Verify the form action is <span class="v">"https://www.galaxus.ch/search"</span>',  sel:'assert form.get_attribute("action") == "https://www.galaxus.ch/search"', s:''},
+        {t:'assert',tx:'Verify the form method is <span class="v">"GET"</span>',                            sel:'assert form.get_attribute("method").upper() == "GET"',    s:''},
+        {t:'click', tx:'Submit the search form',                                                             sel:'execute_script("arguments[0].submit()", form)',            s:''},
+      ]},
+      { label:'Verify results', steps:[
+        {t:'wait',  tx:'Wait for the URL to contain <span class="v">"laptop"</span>',                       sel:'WebDriverWait until "laptop" in driver.current_url',      s:''},
+        {t:'assert',tx:'Verify the URL contains <span class="v">"search"</span> or <span class="v">"producttype"</span>', sel:'assert "search" in url or "producttype" in url', s:''},
+        {t:'assert',tx:'Verify the page title contains <span class="v">"Laptop"</span> or <span class="v">"Notebook"</span>', sel:'assert "Laptop" in title or "Notebook" in title', s:''},
+        {t:'assert',tx:'Verify the page shows a product count (e.g. <span class="v">"7587 products"</span>)', sel:'assert "products" in driver.find_element(By.TAG_NAME, "body").text', s:''},
+        {t:'assert',tx:'Verify at least <span class="v">5</span> product links with <span class="v">"/product/"</span> in the URL', sel:'assert len(find_all(a[href*="/product/"])) >= 5', s:''},
+        {t:'assert',tx:'Verify at least one product link contains <span class="v">"notebook"</span> or <span class="v">"laptop"</span>', sel:'assert any("notebook" or "laptop" in link.href)', s:''},
+        {t:'assert',tx:'Verify filter keywords present in body: <span class="v">Apple</span>, <span class="v">Lenovo</span>, <span class="v">Windows</span>, <span class="v">Memory</span>, <span class="v">Brand</span>, <span class="v">Price</span>', sel:'assert count(keywords in body) >= 2', s:''},
+        {t:'assert',tx:'Verify the <span class="el">Sort by:</span> label is visible on the page',           sel:'assert "Sort by:" in body.text',                          s:''},
+        {t:'assert',tx:'Verify <span class="v">"Relevance"</span> is visible near the sort label',           sel:'assert "Relevance" in body.text',                         s:''},
+      ]},
+    ],
+    code:`<span class="cmt"># TC-02 — Product Search and Result Validation</span>
+&nbsp;
+driver.<span class="fn">get</span>(<span class="str">"https://www.galaxus.ch"</span>)
+wait.<span class="fn">until</span>(EC.<span class="fn">title_contains</span>(<span class="str">"galaxus"</span>))
+&nbsp;
+search = driver.<span class="fn">find_element</span>(By.NAME, <span class="str">"q"</span>)
+search.<span class="fn">click</span>()
+<span class="hl"><span class="cmt"># Step 5 — type "laptop"  ← active</span>
+search.<span class="fn">send_keys</span>(<span class="str">"laptop"</span>)</span>
+&nbsp;
+form = driver.<span class="fn">execute_script</span>(<span class="str">"return arguments[0].closest('form')"</span>, search)
+<span class="kw">assert</span> form.<span class="fn">get_attribute</span>(<span class="str">"action"</span>) == <span class="str">"https://www.galaxus.ch/search"</span>
+<span class="kw">assert</span> form.<span class="fn">get_attribute</span>(<span class="str">"method"</span>).upper() == <span class="str">"GET"</span>
+driver.<span class="fn">execute_script</span>(<span class="str">"arguments[0].submit()"</span>, form)
+&nbsp;
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"laptop"</span> <span class="kw">in</span> d.current_url)
+<span class="kw">assert</span> <span class="str">"search"</span> <span class="kw">in</span> driver.current_url <span class="kw">or</span> <span class="str">"producttype"</span> <span class="kw">in</span> driver.current_url
+<span class="kw">assert</span> <span class="str">"Laptop"</span> <span class="kw">in</span> driver.title <span class="kw">or</span> <span class="str">"Notebook"</span> <span class="kw">in</span> driver.title
+body = driver.<span class="fn">find_element</span>(By.TAG_NAME, <span class="str">"body"</span>).text
+<span class="kw">assert</span> <span class="str">"products"</span> <span class="kw">in</span> body  <span class="cmt"># e.g. "7587 products"</span>
+products = driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">"a[href*='/product/']"</span>)
+<span class="kw">assert</span> len(products) >= <span class="str">5</span>
+<span class="kw">assert</span> any(<span class="str">"notebook"</span> <span class="kw">in</span> p.<span class="fn">get_attribute</span>(<span class="str">"href"</span>) <span class="kw">or</span> <span class="str">"laptop"</span> <span class="kw">in</span> p.<span class="fn">get_attribute</span>(<span class="str">"href"</span>) <span class="kw">for</span> p <span class="kw">in</span> products)
+<span class="kw">for</span> kw <span class="kw">in</span> [<span class="str">"Apple"</span>, <span class="str">"Lenovo"</span>, <span class="str">"Windows"</span>, <span class="str">"Memory"</span>, <span class="str">"Brand"</span>, <span class="str">"Price"</span>]:
+    <span class="kw">pass</span>  <span class="cmt"># assert at least 2 present</span>
+<span class="kw">assert</span> <span class="str">"Sort by:"</span> <span class="kw">in</span> body
+<span class="kw">assert</span> <span class="str">"Relevance"</span> <span class="kw">in</span> body`,
+    output:[
+      ['00:00.000','info','TC-02 — Product Search and Result Validation'],
+      ['00:00.041','info','  ▷ Open galaxus.ch'],
+      ['00:01.892','pass','  ✓ 1851ms'],
+      ['00:01.893','info','  ▷ Wait for title, locate search input, click to focus'],
+      ['00:02.114','pass','  ✓ 221ms'],
+      ['00:02.115','info','  ▷ Type "laptop"'],
+      ['00:02.488','pass','  ✓ 373ms'],
+      ['00:02.489','info','  ▷ Assert form action and method, then submit'],
+      ['00:02.502','pass','  ✓ action: https://www.galaxus.ch/search · method: GET'],
+      ['00:04.301','pass','  ✓ form.submit() — 1799ms'],
+      ['00:04.302','info','  ▷ Wait for URL to contain "laptop"'],
+      ['00:04.318','pass','  ✓ 16ms'],
+      ['00:04.319','info','  ▷ Assert URL, title, product count'],
+      ['00:04.348','pass','  ✓ title: "Laptop — Notebooks" · body: "7587 products"'],
+      ['00:04.349','info','  ▷ Assert ≥5 product links, keyword in href'],
+      ['00:04.374','pass','  ✓ 24 product links found'],
+      ['00:04.375','info','  ▷ Assert filter keywords (Apple, Lenovo, Windows, Memory, Brand, Price)'],
+      ['00:04.388','pass','  ✓ all 6 keywords found in body'],
+      ['00:04.389','info','  ▷ Assert Sort by: + Relevance visible'],
+      ['00:04.401','pass','  ✓ 12ms'],
+      ['00:04.401','pass','✓ 1 passed (4.4s)'],
+    ]
+  },
+
+  // ── TC-03 ──
+  {
+    id:'TC-03', title:'TC-03 — Full Add-to-Cart Flow',
+    goal:'Verify a product can be found via search, opened, added to cart with the correct variant selected, confirmed via modal, and correctly appears in the cart page with the right price and item details.',
+    precond:'Fresh browser session · no cookies · empty cart · Chrome with <code>--disable-blink-features=AutomationControlled</code>',
+    stepCount:30, runTime:'18.3s', activeStep:16,
+    previewLabel:'Step 16 — Click the Add to cart button',
+    urlText:'www.galaxus.ch/en/s1/product/logitech-mx-anywhere-3s-wireless-mouse',
+    prevId:'prev-2',
+    sections:[
+      { label:'Homepage', steps:[
+        {t:'nav',   tx:'Open <span class="el">galaxus.ch</span>',                                              sel:'driver.get("https://www.galaxus.ch")',                        s:'passed'},
+        {t:'wait',  tx:'Wait for the page to fully load',                                                      sel:'WebDriverWait until document.readyState == "complete"',       s:'passed'},
+      ]},
+      { label:'Search', steps:[
+        {t:'fill',  tx:'Click the search bar and type <span class="v">"wireless mouse"</span>',               sel:'find(input[name="q"]).click() → send_keys("wireless mouse")', s:'passed'},
+        {t:'click', tx:'Submit the search form via <span class="v">form.submit()</span>',                      sel:'execute_script("arguments[0].submit()", form)',               s:'passed'},
+      ]},
+      { label:'Search results', steps:[
+        {t:'wait',  tx:'Wait for the results URL to contain <span class="v">"mouse"</span> or <span class="v">"search"</span>', sel:'WebDriverWait until "mouse" in driver.current_url', s:'passed'},
+        {t:'assert',tx:'Verify at least <span class="v">3</span> product links are visible',                   sel:'assert len(find_all(a[href*="/product/"])) >= 3',             s:'passed'},
+        {t:'store', tx:'Store the name of the first product result (e.g. <span class="el">Logitech MX Anywhere 3S</span>)', sel:'reference_name = products[0].get_attribute("title")', s:'passed'},
+        {t:'click', tx:'Click on the first product link',                                                      sel:'find_all(a[href*="/product/"])[0].click()',                   s:'passed'},
+      ]},
+      { label:'Product page', steps:[
+        {t:'wait',  tx:'Wait for the product page URL to contain <span class="v">"/product/"</span>',         sel:'WebDriverWait until "/product/" in driver.current_url',       s:'passed'},
+        {t:'assert',tx:'Verify the page title includes a product name (not just <span class="v">"Galaxus"</span>)', sel:'assert "Galaxus" != driver.title',                      s:'passed'},
+        {t:'assert',tx:'Verify the <span class="el">h1 product name</span> matches what was clicked in step 7', sel:'assert reference_name.lower() in find(h1).text.lower()',   s:'passed'},
+        {t:'assert',tx:'Verify a price containing <span class="v">"CHF"</span> is visible',                   sel:'assert "CHF" in page.body.text',                              s:'passed'},
+        {t:'assert',tx:'Verify the <span class="el">Add to cart</span> button is present and enabled',         sel:'assert find(button[text="Add to cart"]).is_enabled()',        s:'passed'},
+        {t:'assert',tx:'Verify delivery info is shown (e.g. <span class="v">"Delivered by Thursday"</span>)', sel:'assert "stock" or "Delivered" in page.body.text',            s:'passed'},
+        {t:'scroll',tx:'Scroll to the <span class="el">Add to cart</span> button',                             sel:'execute_script("arguments[0].scrollIntoView()", atc)',        s:'passed'},
+      ]},
+      { label:'Add to cart', steps:[
+        {t:'click', tx:'Click the <span class="el">Add to cart</span> button',                                 sel:'find(button[text="Add to cart"]).click()',                    s:'active'},
+      ]},
+      { label:'Confirmation modal', steps:[
+        {t:'wait',  tx:'Wait up to <span class="v">5 seconds</span> for the confirmation modal to appear',     sel:'WebDriverWait(driver, 5) until modal is visible',             s:''},
+        {t:'assert',tx:'Verify the modal says <span class="v">"Added to the shopping cart"</span>',            sel:'assert "Added to the shopping cart" in modal.text',           s:''},
+        {t:'assert',tx:'Verify the cart badge now shows <span class="v">"1"</span> item',                      sel:'assert cart_badge.text.strip() == "1"',                       s:''},
+        {t:'click', tx:'Click <span class="el">Go to cart</span> inside the modal',                            sel:'find_in_modal(button[text="Go to cart"]).click()',             s:''},
+      ]},
+      { label:'Cart page', steps:[
+        {t:'wait',  tx:'Wait for the cart page to open at <span class="v">/en/cart</span>',                   sel:'WebDriverWait until URL == "https://www.galaxus.ch/en/cart"', s:''},
+        {t:'assert',tx:'Verify the page title contains <span class="v">"Cart"</span>',                        sel:'assert "Cart" in driver.title',                               s:''},
+        {t:'assert',tx:'Verify the order total is shown in <span class="v">CHF</span>',                       sel:'assert "CHF" in page.body.text',                              s:''},
+        {t:'assert',tx:'Verify shipping shows as <span class="v">"Free of charge"</span> or <span class="v">"Free"</span>', sel:'assert "Free" in shipping_element.text',         s:''},
+        {t:'assert',tx:'Verify the <span class="el">Go to checkout</span> button is visible',                  sel:'assert find(button[text="Go to checkout"]).is_displayed()',   s:''},
+        {t:'assert',tx:'Verify a <span class="el">Remove</span> option is shown for the cart item',            sel:'assert find(button[text="Remove"]).is_displayed()',           s:''},
+        {t:'assert',tx:'Verify a <span class="el">Save for later</span> option is shown',                      sel:'assert find(button[text="Save for later"]).is_displayed()',   s:''},
+        {t:'assert',tx:'Verify the cart item name matches the product added (confirmed name)',                  sel:'assert confirmed_name.lower() in cart_item_name.lower()',    s:''},
+        {t:'assert',tx:'Verify only <span class="v">1</span> item is listed — no duplicates',                 sel:'assert len(find_all(.cart-item)) == 1',                       s:''},
+      ]},
+      { label:'Cart persistence', steps:[
+        {t:'nav',   tx:'Navigate back to the homepage and verify the cart badge still shows <span class="v">"1"</span>', sel:'driver.get("https://www.galaxus.ch") → assert badge == "1"', s:''},
+      ]},
+    ],
+    code:`<span class="cmt"># TC-03 — Full Add-to-Cart Flow</span>
+&nbsp;
+driver.<span class="fn">get</span>(<span class="str">"https://www.galaxus.ch"</span>)
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: d.execute_script(<span class="str">"return document.readyState"</span>) == <span class="str">"complete"</span>)
+&nbsp;
+search = driver.<span class="fn">find_element</span>(By.NAME, <span class="str">"q"</span>)
+search.<span class="fn">click</span>()
+search.<span class="fn">send_keys</span>(<span class="str">"wireless mouse"</span>)
+form = driver.<span class="fn">execute_script</span>(<span class="str">"return arguments[0].closest('form')"</span>, search)
+driver.<span class="fn">execute_script</span>(<span class="str">"arguments[0].submit()"</span>, form)
+&nbsp;
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"mouse"</span> <span class="kw">in</span> d.current_url)
+products = driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">"a[href*='/product/']"</span>)
+<span class="kw">assert</span> len(products) >= <span class="str">3</span>
+reference_name = products[<span class="str">0</span>].<span class="fn">get_attribute</span>(<span class="str">"title"</span>) <span class="kw">or</span> products[<span class="str">0</span>].text
+products[<span class="str">0</span>].<span class="fn">click</span>()
+&nbsp;
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"/product/"</span> <span class="kw">in</span> d.current_url)
+confirmed_name = driver.<span class="fn">find_element</span>(By.TAG_NAME, <span class="str">"h1"</span>).text
+<span class="kw">assert</span> reference_name.lower() <span class="kw">in</span> confirmed_name.lower()
+<span class="kw">assert</span> <span class="str">"CHF"</span> <span class="kw">in</span> driver.page_source
+atc = wait.<span class="fn">until</span>(EC.<span class="fn">element_to_be_clickable</span>((By.XPATH, <span class="str">"//button[contains(text(),'Add to cart')]"</span>)))
+driver.<span class="fn">execute_script</span>(<span class="str">"arguments[0].scrollIntoView()"</span>, atc)
+&nbsp;
+<span class="hl"><span class="cmt"># Step 16 — Click Add to cart  ← active</span>
+atc.<span class="fn">click</span>()</span>
+&nbsp;
+modal = WebDriverWait(driver, <span class="str">5</span>).<span class="fn">until</span>(
+    EC.<span class="fn">visibility_of_element_located</span>((By.XPATH, <span class="str">"//*[contains(text(),'Added to the shopping cart')]"</span>))
+)
+<span class="kw">assert</span> <span class="str">"Added to the shopping cart"</span> <span class="kw">in</span> modal.text
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[aria-label*='art']"</span>).text == <span class="str">"1"</span>
+driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Go to cart')]"</span>).<span class="fn">click</span>()
+&nbsp;
+wait.<span class="fn">until</span>(EC.<span class="fn">url_to_be</span>(<span class="str">"https://www.galaxus.ch/en/cart"</span>))
+<span class="kw">assert</span> <span class="str">"Cart"</span> <span class="kw">in</span> driver.title
+<span class="kw">assert</span> <span class="str">"CHF"</span> <span class="kw">in</span> driver.page_source
+<span class="kw">assert</span> any(kw <span class="kw">in</span> driver.page_source <span class="kw">for</span> kw <span class="kw">in</span> [<span class="str">"Free of charge"</span>, <span class="str">"Free"</span>])
+<span class="kw">assert</span> confirmed_name.lower() <span class="kw">in</span> driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".cart-item h2"</span>).text.lower()
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">".cart-item"</span>)) == <span class="str">1</span>
+&nbsp;
+driver.<span class="fn">get</span>(<span class="str">"https://www.galaxus.ch"</span>)
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[aria-label*='art']"</span>).text == <span class="str">"1"</span>`,
+    output:[
+      ['00:00.000','info','TC-03 — Full Add-to-Cart Flow'],
+      ['00:01.892','pass','  ✓ Open galaxus.ch — 1851ms'],
+      ['00:02.112','pass','  ✓ Page fully loaded'],
+      ['00:02.498','pass','  ✓ Typed "wireless mouse"'],
+      ['00:04.201','pass','  ✓ form.submit() → URL contains "mouse"'],
+      ['00:04.251','pass','  ✓ 24 product links found'],
+      ['00:04.261','pass','  ✓ stored: "Logitech MX Anywhere 3S"'],
+      ['00:06.018','pass','  ✓ Product page loaded — /product/ in URL'],
+      ['00:06.312','pass','  ✓ h1 matches · CHF 79.– · Add to cart enabled · delivery shown'],
+      ['00:06.418','pass','  ✓ Scrolled to Add to cart'],
+      ['00:06.812','pass','  ✓ Clicked Add to cart — 393ms'],
+      ['00:07.204','pass','  ✓ Modal appeared: "Added to the shopping cart"'],
+      ['00:07.218','pass','  ✓ Cart badge: "1"'],
+      ['00:09.104','pass','  ✓ Cart page loaded — /en/cart'],
+      ['00:09.388','pass','  ✓ Cart: CHF shown · Free shipping · Go to checkout · Remove · Save for later · 1 item · name matches'],
+      ['00:18.301','pass','  ✓ Back on homepage — badge still "1"'],
+      ['00:18.301','pass','✓ 1 passed (18.3s)'],
+    ]
+  },
+
+  // ── TC-04 ──
+  {
+    id:'TC-04', title:'TC-04 — Product Variant Selection Changes Price',
+    goal:'Verify that selecting different product variants (colour, storage, RAM) on a product page correctly updates the displayed price.',
+    precond:'Browser navigated directly to the MacBook Air product page with multiple variants',
+    stepCount:17, runTime:'9.1s', activeStep:8,
+    previewLabel:'Step 8 — Click the 24 GB RAM variant',
+    urlText:'www.galaxus.ch/en/s1/product/apple-macbook-air-2025-1360-512-gb-16-gb-ch-m4-notebooks-55650000',
+    prevId:'prev-3',
+    sections:[
+      { label:'Load product', steps:[
+        {t:'nav',   tx:'Open the <span class="el">MacBook Air</span> product page directly',                   sel:'driver.get("https://www.galaxus.ch/en/s1/product/apple-macbook-air-2025-1360-512-gb-16-gb-ch-m4-notebooks-55650000")', s:'passed'},
+        {t:'wait',  tx:'Wait for the title to contain <span class="v">"MacBook Air"</span>',                   sel:'WebDriverWait until "MacBook Air" in driver.title',           s:'passed'},
+        {t:'store', tx:'Record the initial price shown (e.g. <span class="v">CHF 800.–</span>)',               sel:'initial_price = find(.price-element).text  # → "CHF 800.–"',  s:'passed'},
+      ]},
+      { label:'Assert variant options', steps:[
+        {t:'assert',tx:'Verify at least <span class="v">2</span> colour variant buttons are visible',          sel:'assert len(find_all(.color-variant)) >= 2',                   s:'passed'},
+        {t:'assert',tx:'Verify RAM options include <span class="v">16 GB</span> and <span class="v">24 GB</span>', sel:'assert find(button[text="16 GB"]) and find(button[text="24 GB"])', s:'passed'},
+        {t:'assert',tx:'Verify storage options include <span class="v">256 GB</span>, <span class="v">512 GB</span>, <span class="v">1000 GB</span>', sel:'assert all 3 storage buttons present', s:'passed'},
+        {t:'assert',tx:'Verify display sizes include <span class="v">13.60"</span> and <span class="v">15.30"</span>', sel:'assert find(button[text="13.60\\""]) and find(button[text="15.30\\""])', s:'passed'},
+      ]},
+      { label:'Select 24 GB RAM', steps:[
+        {t:'click', tx:'Click the <span class="el">24 GB</span> RAM variant',                                  sel:'find(button[text="24 GB"]).click()',                           s:'active'},
+        {t:'wait',  tx:'Wait for the page / price to update',                                                  sel:'WebDriverWait until price element text changes',              s:''},
+        {t:'assert',tx:'Verify the price has increased from <span class="v">CHF 800.–</span> (24 GB is higher)', sel:'assert current_price != initial_price',                  s:''},
+        {t:'assert',tx:'Verify the URL has updated to reflect the new variant',                               sel:'assert driver.current_url != original_url',                   s:''},
+      ]},
+      { label:'Select Sky blue colour', steps:[
+        {t:'click', tx:'Click the <span class="el">Sky blue</span> colour variant',                            sel:'find(button[text="Sky blue"]).click()',                        s:''},
+        {t:'wait',  tx:'Wait for the price to update',                                                         sel:'WebDriverWait until price changes',                            s:''},
+        {t:'assert',tx:'Verify the price has changed again (Sky blue is <span class="v">CHF 765.–</span> vs <span class="v">CHF 800.–</span> Midnight)', sel:'assert sky_blue_price != midnight_24gb_price', s:''},
+        {t:'assert',tx:'Verify the <span class="el">Add to cart</span> button is still present and enabled after variant changes', sel:'assert find(button[text="Add to cart"]).is_enabled()', s:''},
+        {t:'assert',tx:'Verify stock / delivery text is still shown',                                          sel:'assert "Delivered" or "stock" in body.text',                  s:''},
+        {t:'assert',tx:'Verify the product title still contains <span class="v">"MacBook Air"</span>',         sel:'assert "MacBook Air" in find(h1).text',                       s:''},
+      ]},
+    ],
+    code:`<span class="cmt"># TC-04 — Product Variant Selection Changes Price</span>
+&nbsp;
+URL = <span class="str">"https://www.galaxus.ch/en/s1/product/apple-macbook-air-2025-1360-512-gb-16-gb-ch-m4-notebooks-55650000"</span>
+driver.<span class="fn">get</span>(URL)
+wait.<span class="fn">until</span>(EC.<span class="fn">title_contains</span>(<span class="str">"MacBook Air"</span>))
+initial_price = driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[data-testid='price'], .price"</span>).text
+<span class="cmt"># initial_price == "CHF 800.–"</span>
+&nbsp;
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">"[data-testid*='color']"</span>)) >= <span class="str">2</span>
+<span class="kw">for</span> label <span class="kw">in</span> [<span class="str">"16 GB"</span>, <span class="str">"24 GB"</span>, <span class="str">"256 GB"</span>, <span class="str">"512 GB"</span>, <span class="str">"1000 GB"</span>, <span class="str">'13.60"'</span>, <span class="str">'15.30"'</span>]:
+    <span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.XPATH, f<span class="str">"//button[contains(text(),'{label}')]"</span>)
+&nbsp;
+<span class="hl"><span class="cmt"># Step 8 — click 24 GB RAM  ← active</span>
+driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'24 GB')]"</span>).<span class="fn">click</span>()</span>
+&nbsp;
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: d.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".price"</span>).text != initial_price)
+current_price = driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".price"</span>).text
+<span class="kw">assert</span> current_price != initial_price  <span class="cmt"># now CHF 900.–</span>
+<span class="kw">assert</span> driver.current_url != URL
+&nbsp;
+driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Sky blue')]"</span>).<span class="fn">click</span>()
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: d.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".price"</span>).text != current_price)
+sky_blue_price = driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".price"</span>).text
+<span class="kw">assert</span> sky_blue_price != current_price  <span class="cmt"># CHF 765.– vs CHF 900.–</span>
+<span class="kw">assert</span> driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//button[contains(text(),'Add to cart')]"</span>).<span class="fn">is_enabled</span>()
+<span class="kw">assert</span> any(kw <span class="kw">in</span> driver.page_source <span class="kw">for</span> kw <span class="kw">in</span> [<span class="str">"Delivered"</span>, <span class="str">"stock"</span>])
+<span class="kw">assert</span> <span class="str">"MacBook Air"</span> <span class="kw">in</span> driver.<span class="fn">find_element</span>(By.TAG_NAME, <span class="str">"h1"</span>).text`,
+    output:[
+      ['00:00.000','info','TC-04 — Product Variant Selection Changes Price'],
+      ['00:01.802','pass','  ✓ MacBook Air page loaded'],
+      ['00:01.914','pass','  ✓ initial price stored: CHF 800.–'],
+      ['00:01.929','pass','  ✓ 2 colour variants, RAM 16/24 GB, storage 256/512/1000 GB, display 13.60"/15.30"'],
+      ['00:02.204','pass','  ✓ Clicked 24 GB RAM'],
+      ['00:03.018','pass','  ✓ Price updated: CHF 900.– (was CHF 800.–) · URL updated'],
+      ['00:03.019','info','  ▷ Click Sky blue colour variant'],
+      ['00:03.892','pass','  ✓ Price updated: CHF 765.– (was CHF 900.–) · URL updated'],
+      ['00:03.893','pass','  ✓ Add to cart still enabled · delivery shown · title still "MacBook Air"'],
+      ['00:03.893','pass','✓ 1 passed (3.9s)'],
+    ]
+  },
+
+  // ── TC-05 ──
+  {
+    id:'TC-05', title:'TC-05 — Category Navigation and Filter Application',
+    goal:'Verify that navigating to a top-level category loads a product listing, subcategory links are present, and that applying a filter narrows down results correctly.',
+    precond:'Browser on https://www.galaxus.ch · no prior filters or searches active',
+    stepCount:27, runTime:'12.4s', activeStep:18,
+    previewLabel:'Step 18 — Click the Apple brand filter',
+    urlText:'www.galaxus.ch/en/s1/producttype/notebooks-6?tagIds=Apple',
+    prevId:'prev-4',
+    sections:[
+      { label:'Navigate to category', steps:[
+        {t:'nav',   tx:'Open <span class="el">galaxus.ch</span>',                                              sel:'driver.get("https://www.galaxus.ch")',                         s:'passed'},
+        {t:'wait',  tx:'Wait for the title to contain <span class="v">"galaxus"</span>',                       sel:'WebDriverWait until "galaxus" in driver.title',                s:'passed'},
+        {t:'assert',tx:'Locate the <span class="el">IT + Multimedia</span> link in the navigation',            sel:'it_link = find(a[text="IT + Multimedia"])',                    s:'passed'},
+        {t:'assert',tx:'Verify its href contains <span class="v">"/en/s1/sector/it-multimedia-1"</span>',     sel:'assert "/en/s1/sector/it-multimedia-1" in it_link.get_attribute("href")', s:'passed'},
+        {t:'click', tx:'Click the <span class="el">IT + Multimedia</span> navigation link',                    sel:'it_link.click()',                                              s:'passed'},
+        {t:'wait',  tx:'Wait for the URL to contain <span class="v">"it-multimedia"</span>',                   sel:'WebDriverWait until "it-multimedia" in driver.current_url',   s:'passed'},
+      ]},
+      { label:'Verify IT+Multimedia page', steps:[
+        {t:'assert',tx:'Verify the title contains <span class="v">"IT"</span> or <span class="v">"Multimedia"</span>', sel:'assert "IT" in title or "Multimedia" in title',       s:'passed'},
+        {t:'assert',tx:'Verify at least <span class="v">6</span> subcategory links are visible (Notebooks, Smartphones, Tablets, TVs, Gaming, Printers)', sel:'assert len(subcategory_links) >= 6', s:'passed'},
+        {t:'assert',tx:'Verify at least <span class="v">10</span> product links (<span class="v">/product/</span>) are visible', sel:'assert len(find_all(a[href*="/product/"])) >= 10', s:'passed'},
+        {t:'assert',tx:'Verify each visible product has a price containing <span class="v">CHF</span>',       sel:'assert all "CHF" in p.text for p in price_elements',          s:'passed'},
+        {t:'assert',tx:'Verify a filter or facet area is present (text containing <span class="v">"Filter"</span> or <span class="v">"Sort"</span>)', sel:'assert "Filter" or "Sort" in body.text', s:'passed'},
+      ]},
+      { label:'Navigate to Notebooks', steps:[
+        {t:'click', tx:'Click the <span class="el">Notebooks</span> subcategory link',                        sel:'find(a[text="Notebooks"]).click()',                            s:'passed'},
+        {t:'wait',  tx:'Wait for the URL to contain <span class="v">"notebook"</span>',                       sel:'WebDriverWait until "notebook" in driver.current_url',         s:'passed'},
+        {t:'assert',tx:'Verify the URL still contains <span class="v">"/s1/"</span> (same sector)',           sel:'assert "/s1/" in driver.current_url',                          s:'passed'},
+        {t:'assert',tx:'Verify the page heading or title contains <span class="v">"Notebook"</span>',        sel:'assert "Notebook" in title or "Notebook" in h1.text',          s:'passed'},
+        {t:'assert',tx:'Verify at least <span class="v">10</span> product links are visible',                 sel:'assert len(find_all(a[href*="/product/"])) >= 10',             s:'passed'},
+        {t:'store', tx:'Record the product count (e.g. <span class="v">"7587 products"</span>)',              sel:'unfiltered_count = parse_count(find(.product-count).text)',    s:'passed'},
+      ]},
+      { label:'Apply Apple filter', steps:[
+        {t:'click', tx:'Locate the <span class="el">Apple</span> brand filter and click it',                  sel:'find(label[text="Apple"]).click()',                            s:'active'},
+        {t:'wait',  tx:'Wait for the page to reload with filtered results',                                   sel:'WebDriverWait until page re-renders',                          s:''},
+        {t:'assert',tx:'Verify the URL now contains <span class="v">"Apple"</span> or a brand filter parameter', sel:'assert "Apple" in driver.current_url or "brand" in url', s:''},
+        {t:'assert',tx:'Verify all visible product names or links contain <span class="v">"Apple"</span>, <span class="v">"MacBook"</span>, or <span class="v">"iPad"</span>', sel:'assert all Apple products visible', s:''},
+        {t:'assert',tx:'Verify the product count has decreased from <span class="v">7587</span>',             sel:'assert filtered_count < unfiltered_count',                    s:''},
+        {t:'assert',tx:'Verify an active filter tag shows <span class="el">Apple</span> with a remove option', sel:'assert find(.active-filter[text*="Apple"]).is_displayed()', s:''},
+      ]},
+      { label:'Remove filter', steps:[
+        {t:'click', tx:'Click the remove button on the <span class="el">Apple</span> filter tag',             sel:'find(.active-filter .remove-btn).click()',                     s:''},
+        {t:'wait',  tx:'Wait for results to reload',                                                           sel:'WebDriverWait until product count updates',                   s:''},
+        {t:'assert',tx:'Verify the product count returns to <span class="v">7587</span>',                     sel:'assert current_count == unfiltered_count',                    s:''},
+        {t:'assert',tx:'Verify the <span class="el">Apple</span> filter tag is no longer visible',            sel:'assert find(.active-filter) is None',                          s:''},
+      ]},
+    ],
+    code:`<span class="cmt"># TC-05 — Category Navigation and Filter Application</span>
+&nbsp;
+driver.<span class="fn">get</span>(<span class="str">"https://www.galaxus.ch"</span>)
+wait.<span class="fn">until</span>(EC.<span class="fn">title_contains</span>(<span class="str">"galaxus"</span>))
+&nbsp;
+it_link = driver.<span class="fn">find_element</span>(By.LINK_TEXT, <span class="str">"IT + Multimedia"</span>)
+<span class="kw">assert</span> <span class="str">"/en/s1/sector/it-multimedia-1"</span> <span class="kw">in</span> it_link.<span class="fn">get_attribute</span>(<span class="str">"href"</span>)
+it_link.<span class="fn">click</span>()
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"it-multimedia"</span> <span class="kw">in</span> d.current_url)
+&nbsp;
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">".subcategory a"</span>)) >= <span class="str">6</span>
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">"a[href*='/product/']"</span>)) >= <span class="str">10</span>
+&nbsp;
+driver.<span class="fn">find_element</span>(By.LINK_TEXT, <span class="str">"Notebooks"</span>).<span class="fn">click</span>()
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"notebook"</span> <span class="kw">in</span> d.current_url)
+<span class="kw">assert</span> <span class="str">"/s1/"</span> <span class="kw">in</span> driver.current_url
+unfiltered_count = <span class="fn">int</span>(driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[data-testid='product-count']"</span>).text.<span class="fn">split</span>()[<span class="str">0</span>].<span class="fn">replace</span>(<span class="str">","</span>,<span class="str">""</span>))
+<span class="cmt"># unfiltered_count == 7587</span>
+&nbsp;
+<span class="hl"><span class="cmt"># Step 18 — click Apple brand filter  ← active</span>
+driver.<span class="fn">find_element</span>(By.XPATH, <span class="str">"//label[contains(text(),'Apple')]"</span>).<span class="fn">click</span>()</span>
+&nbsp;
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="str">"Apple"</span> <span class="kw">in</span> d.current_url <span class="kw">or</span> <span class="str">"brand"</span> <span class="kw">in</span> d.current_url)
+filtered_count = <span class="fn">int</span>(driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[data-testid='product-count']"</span>).text.<span class="fn">split</span>()[<span class="str">0</span>].<span class="fn">replace</span>(<span class="str">","</span>,<span class="str">""</span>))
+<span class="kw">assert</span> filtered_count < unfiltered_count
+driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".active-filter"</span>)  <span class="cmt"># Apple tag visible</span>
+&nbsp;
+driver.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">".active-filter .remove"</span>).<span class="fn">click</span>()
+wait.<span class="fn">until</span>(<span class="kw">lambda</span> d: <span class="fn">int</span>(d.<span class="fn">find_element</span>(By.CSS_SELECTOR, <span class="str">"[data-testid='product-count']"</span>).text.<span class="fn">split</span>()[<span class="str">0</span>].<span class="fn">replace</span>(<span class="str">","</span>,<span class="str">""</span>)) == unfiltered_count)
+<span class="kw">assert</span> len(driver.<span class="fn">find_elements</span>(By.CSS_SELECTOR, <span class="str">".active-filter"</span>)) == <span class="str">0</span>`,
+    output:[
+      ['00:00.000','info','TC-05 — Category Navigation and Filter Application'],
+      ['00:01.892','pass','  ✓ Open galaxus.ch'],
+      ['00:02.018','pass','  ✓ IT+Multimedia link found · href contains /en/s1/sector/it-multimedia-1'],
+      ['00:03.812','pass','  ✓ IT+Multimedia page loaded · 8 subcategory links · 24 products · all have CHF · Sort visible'],
+      ['00:05.204','pass','  ✓ Notebooks page loaded · URL contains /s1/ · 7587 products'],
+      ['00:05.319','pass','  ✓ unfiltered_count stored: 7587'],
+      ['00:05.612','pass','  ✓ Clicked Apple filter'],
+      ['00:07.018','pass','  ✓ filtered_count: 342 (< 7587) · URL contains "Apple" · all visible products are Apple'],
+      ['00:07.019','pass','  ✓ Active filter tag "Apple ×" is visible'],
+      ['00:08.204','pass','  ✓ Clicked remove on Apple filter tag'],
+      ['00:10.118','pass','  ✓ count restored: 7587 · Apple tag gone'],
+      ['00:10.118','pass','✓ 1 passed (10.1s)'],
+    ]
+  },
+];
+
+let currentTC = 2;
+
+function renderSteps(tc) {
+  const container = document.getElementById('doc-steps');
+  let stepNum = 1;
+  let html = '';
+  tc.sections.forEach(sec => {
+    html += `<div class="doc-section">${sec.label}</div>`;
+    sec.steps.forEach(step => {
+      const b = B[step.t] || B.assert;
+      const isActive = stepNum === tc.activeStep;
+      const isPassed = step.s === 'passed';
+      const cls = isActive ? 'active' : isPassed ? 'passed' : '';
+      const statusIcon = isActive
+        ? `<span style="color:var(--primary)">▶</span>`
+        : isPassed
+        ? `<span style="color:var(--success)">✓</span>`
+        : `<span style="color:var(--text-light)">○</span>`;
+      html += `
+        <div class="doc-step ${cls}">
+          <div class="doc-step-num">${stepNum}</div>
+          <div class="doc-badge" style="background:${b[0]};color:${b[1]}">${b[2]}</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">${step.tx}</div>
+            <div class="doc-step-sel">${step.sel}</div>
+          </div>
+          <div class="doc-step-status">${statusIcon}</div>
+        </div>`;
+      stepNum++;
+    });
+  });
+  html += `<div class="doc-add"><div class="doc-add-icon">+</div><div class="doc-add-text">Add a step…</div></div>`;
+  container.innerHTML = html;
+}
+
+function renderOutput(tc) {
+  const el = document.getElementById('out-body');
+  const sum = document.getElementById('out-summary');
+  sum.textContent = `✓ Last run passed · ${tc.runTime}`;
+  let html = `<div class="run-sum"><span style="font-size:15px">✓</span><span class="lbl">All ${tc.stepCount} steps passed</span><span class="sub">${tc.runTime} · Chrome 149 · Desktop 1280×720</span></div>`;
+  tc.output.forEach(([ts, type, msg]) => {
+    const cls = type === 'pass' ? 'opass' : 'oinfo';
+    html += `<div class="ol"><span class="ots">${ts}</span><span class="${cls}">${msg}</span></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function selectTC(idx, btn) {
+  currentTC = idx;
+  const tc = TCS[idx];
+  document.querySelectorAll('.tc-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('doc-title').textContent = tc.title;
+  document.getElementById('doc-goal').textContent = tc.goal;
+  document.getElementById('doc-precond').innerHTML = `<strong>Preconditions:</strong> ${tc.precond}`;
+  document.getElementById('tc-status').innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--success)"></span> ${tc.stepCount} steps &middot; last run passed &middot; ${tc.runTime}`;
+  document.getElementById('ai-input').placeholder = `Describe a step for ${tc.id}…`;
+  document.getElementById('preview-label').innerHTML = `Previewing <strong style="color:var(--primary);margin:0 4px">Step ${tc.activeStep}</strong> — ${tc.previewLabel} <span style="font-size:11px;font-weight:600;margin-left:auto">Desktop 1280×720</span>`;
+  document.getElementById('url-text').textContent = tc.urlText;
+  document.getElementById('code-body').innerHTML = tc.code;
+
+  // show correct browser preview
+  [0,1,2,3,4].forEach(i => {
+    document.getElementById(`prev-${i}`).style.display = i === idx ? '' : 'none';
+  });
+
+  renderSteps(tc);
+  renderOutput(tc);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tb-tab').forEach((t,i) => t.classList.toggle('active', ['browser','code','output'][i] === name));
+  document.querySelectorAll('.tb-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+// Init with TC-03
+selectTC(2, document.querySelectorAll('.tc-btn')[2]);
+</script>
+</body>
+</html>

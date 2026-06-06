@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Test Cases</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,.45);font-size:12px;font-weight:500;transition:color .12s" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">
+      <span style="font-size:13px">&#8592;</span> All Projects
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:30px;height:30px;border-radius:6px;background:#4F46E5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">EC</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-0.2px">E-Commerce</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">Platform</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="project.html"><span class="icon">&#9632;</span> Dashboard</a>
+    <a class="nav-item" href="runs.html">
+      <span class="icon">&#9654;</span> Test Runs
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item active" href="cases.html"><span class="icon">&#10003;</span> Test Cases</a>
+    <a class="nav-item" href="reports.html"><span class="icon">&#9741;</span> Reports</a>
+    <a class="nav-item" href="builder.html" style="background:rgba(99,102,241,.15);color:#A5B4FC;border:1px solid rgba(99,102,241,.25);margin-top:4px">
+      <span class="icon">&#9998;</span> Test Builder
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Project</div>
+      <a class="nav-item" href="#"><span class="icon">&#9881;</span> Pipelines</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="#"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+      <span class="sep">/</span>
+      <a href="project.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">E-Commerce Platform</a>
+      <span class="sep">/</span>
+      <span class="page">Test Cases</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon">&#128276;</button>
+      <button class="btn btn-outline">&#8675; Import</button>
+      <button class="btn btn-primary">&#43; New Case</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="stats-grid">
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Total Cases</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128196;</div>
+        </div>
+        <div class="stat-value">2,847</div>
+        <div class="stat-change up">&#43;142 this week</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Automated</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#9881;</div>
+        </div>
+        <div class="stat-value" style="color:var(--success)">2,641</div>
+        <div class="stat-change neutral">&#8212; 92.8% coverage</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-header">
+          <span class="stat-label">Flaky</span>
+          <div class="stat-icon" style="background:var(--warning-light);color:var(--warning)">&#9888;</div>
+        </div>
+        <div class="stat-value" style="color:var(--warning)">12</div>
+        <div class="stat-change down">&#8593; 4 new</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Skipped</span>
+          <div class="stat-icon" style="background:var(--bg)">&#9135;</div>
+        </div>
+        <div class="stat-value" style="color:var(--text-muted)">58</div>
+        <div class="stat-change neutral">&#8212; needs review</div>
+      </div>
+    </div>
+
+    <!-- Suites list + Cases table -->
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:16px">
+
+      <!-- Suite sidebar -->
+      <div class="card" style="height:fit-content">
+        <div class="card-header"><span class="card-title">Suites</span></div>
+        <div class="card-body" style="padding:8px 10px 12px">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;background:var(--primary-light);cursor:pointer;">
+              <span style="font-size:13px;font-weight:600;color:var(--primary)">All Suites</span>
+              <span style="font-size:11px;font-weight:700;color:var(--primary)">2,847</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">Auth &amp; Login</span>
+              <span style="font-size:11px;color:var(--text-muted)">240</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">API Endpoints</span>
+              <span style="font-size:11px;color:var(--text-muted)">412</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">UI Regression</span>
+              <span style="font-size:11px;color:var(--text-muted)">442</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">Performance</span>
+              <span style="font-size:11px;color:var(--text-muted)">300</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">Smoke Tests</span>
+              <span style="font-size:11px;color:var(--text-muted)">48</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">Integration</span>
+              <span style="font-size:11px;color:var(--text-muted)">1,216</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <span style="font-size:13px;color:var(--text)">Security</span>
+              <span style="font-size:11px;color:var(--text-muted)">189</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cases table -->
+      <div class="card">
+        <div style="padding:16px 20px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)">
+          <input class="search-input" style="flex:1;max-width:none" type="text" placeholder="&#128269; Search test cases..." />
+          <select class="filter-select">
+            <option>All statuses</option>
+            <option>Passed</option>
+            <option>Failed</option>
+            <option>Flaky</option>
+            <option>Skipped</option>
+          </select>
+          <select class="filter-select">
+            <option>All priorities</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" /></th>
+                <th>Test Name</th>
+                <th>Suite</th>
+                <th>Priority</th>
+                <th>Last Status</th>
+                <th>Flakiness</th>
+                <th>Avg Duration</th>
+                <th>Last Run</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">User login with valid credentials</div>
+                  <div class="text-small text-muted">TC-0042</div>
+                </td>
+                <td>Auth &amp; Login</td>
+                <td><span class="badge badge-danger" style="font-size:10px">Critical</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:2%"></div></div>
+                    <span class="text-small text-muted">2%</span>
+                  </div>
+                </td>
+                <td class="text-muted">0.8s</td>
+                <td class="text-muted">2 min ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">Login fails with wrong password</div>
+                  <div class="text-small text-muted">TC-0043</div>
+                </td>
+                <td>Auth &amp; Login</td>
+                <td><span class="badge badge-danger" style="font-size:10px">Critical</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:0%"></div></div>
+                    <span class="text-small text-muted">0%</span>
+                  </div>
+                </td>
+                <td class="text-muted">0.4s</td>
+                <td class="text-muted">2 min ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">GET /api/users returns 200</div>
+                  <div class="text-small text-muted">TC-0108</div>
+                </td>
+                <td>API Endpoints</td>
+                <td><span class="badge badge-warning" style="font-size:10px">High</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:0%"></div></div>
+                    <span class="text-small text-muted">0%</span>
+                  </div>
+                </td>
+                <td class="text-muted">120ms</td>
+                <td class="text-muted">2 hr ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">Checkout button renders on mobile</div>
+                  <div class="text-small text-muted">TC-0214</div>
+                </td>
+                <td>UI Regression</td>
+                <td><span class="badge badge-warning" style="font-size:10px">High</span></td>
+                <td><span class="badge badge-danger">Failed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-warning" style="width:45%"></div></div>
+                    <span class="text-small text-muted">45%</span>
+                  </div>
+                </td>
+                <td class="text-muted">2.1s</td>
+                <td class="text-muted">4 hr ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">Homepage loads under 2s</div>
+                  <div class="text-small text-muted">TC-0301</div>
+                </td>
+                <td>Performance</td>
+                <td><span class="badge badge-info" style="font-size:10px">Medium</span></td>
+                <td><span class="badge badge-warning">Flaky</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-danger" style="width:68%"></div></div>
+                    <span class="text-small text-muted">68%</span>
+                  </div>
+                </td>
+                <td class="text-muted">1.9s</td>
+                <td class="text-muted">6 hr ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">POST /api/orders creates record</div>
+                  <div class="text-small text-muted">TC-0152</div>
+                </td>
+                <td>API Endpoints</td>
+                <td><span class="badge badge-danger" style="font-size:10px">Critical</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:3%"></div></div>
+                    <span class="text-small text-muted">3%</span>
+                  </div>
+                </td>
+                <td class="text-muted">340ms</td>
+                <td class="text-muted">2 hr ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">Smoke — app boots without errors</div>
+                  <div class="text-small text-muted">TC-0001</div>
+                </td>
+                <td>Smoke Tests</td>
+                <td><span class="badge badge-danger" style="font-size:10px">Critical</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:0%"></div></div>
+                    <span class="text-small text-muted">0%</span>
+                  </div>
+                </td>
+                <td class="text-muted">3.2s</td>
+                <td class="text-muted">8 hr ago</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="fw-600">SQL injection blocked on login form</div>
+                  <div class="text-small text-muted">TC-0401</div>
+                </td>
+                <td>Security</td>
+                <td><span class="badge badge-danger" style="font-size:10px">Critical</span></td>
+                <td><span class="badge badge-success">Passed</span></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="progress" style="width:60px;height:5px"><div class="progress-bar progress-success" style="width:0%"></div></div>
+                    <span class="text-small text-muted">0%</span>
+                  </div>
+                </td>
+                <td class="text-muted">0.6s</td>
+                <td class="text-muted">1 day ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;color:var(--text-muted)">Showing 8 of 2,847 test cases</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" disabled>&#8592; Prev</button>
+            <button class="btn btn-outline btn-sm" style="background:var(--primary);color:#fff;border-color:var(--primary)">1</button>
+            <button class="btn btn-outline btn-sm">2</button>
+            <button class="btn btn-outline btn-sm">3</button>
+            <button class="btn btn-outline btn-sm">Next &#8594;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

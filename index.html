@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">AH</div>
+    <div class="logo-text">Audit<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="index.html">
+      <span class="icon">&#9632;</span> Projects
+    </a>
+    <a class="nav-item" href="#">
+      <span class="icon">&#9654;</span> All Runs
+    </a>
+    <a class="nav-item" href="#">
+      <span class="icon">&#128202;</span> Analytics
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item" href="#">
+        <span class="icon">&#128101;</span> Team
+      </a>
+      <a class="nav-item" href="#">
+        <span class="icon">&#128279;</span> Integrations
+      </a>
+      <a class="nav-item" href="#">
+        <span class="icon">&#128275;</span> Settings
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <span class="page">Projects</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon" title="Notifications">&#128276;</button>
+      <button class="btn btn-outline">&#8675; Import</button>
+      <button class="btn btn-primary">&#43; New Project</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Workspace summary -->
+    <div class="stats-grid" style="margin-bottom:28px">
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Projects</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128193;</div>
+        </div>
+        <div class="stat-value">6</div>
+        <div class="stat-change neutral">&#8212; 2 added this month</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Total Tests</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#10003;</div>
+        </div>
+        <div class="stat-value">14,302</div>
+        <div class="stat-change up">&#8593; 847 this week</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Avg Pass Rate</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#128200;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">91.4%</div>
+        <div class="stat-change up">&#8593; +0.9%</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-header">
+          <span class="stat-label">Active Runs</span>
+          <div class="stat-icon" style="background:var(--danger-light);color:var(--danger)">&#8635;</div>
+        </div>
+        <div class="stat-value" style="color:var(--danger)">5</div>
+        <div class="stat-change neutral">&#8212; across 3 projects</div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar" style="margin-bottom:20px">
+      <input class="search-input" type="text" placeholder="&#128269; Search projects..." style="max-width:280px" />
+      <select class="filter-select">
+        <option>All statuses</option>
+        <option>Healthy</option>
+        <option>Failing</option>
+        <option>No runs yet</option>
+      </select>
+      <select class="filter-select">
+        <option>All frameworks</option>
+        <option>Playwright</option>
+        <option>Cypress</option>
+        <option>Jest</option>
+        <option>pytest</option>
+        <option>Selenium</option>
+      </select>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="btn-icon" title="Grid view" style="background:var(--primary-light);border-color:var(--primary-border);color:var(--primary)">&#9632;&#9632;</button>
+        <button class="btn-icon" title="List view">&#9776;</button>
+      </div>
+    </div>
+
+    <!-- Projects grid -->
+    <div class="projects-grid">
+
+      <!-- Galaxus.ch -->
+      <a class="project-card" href="builder-galaxus.html" style="border-color:#C7D2FE">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#0D1B2E;font-size:10px;letter-spacing:-.5px;font-style:italic">gx</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Galaxus.ch</div>
+            <div class="project-desc">End-to-end browser tests for homepage, search, add-to-cart, variant picker and category filters</div>
+          </div>
+          <span class="badge badge-success">Healthy</span>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Selenium</span>
+          <span class="tag">Python</span>
+          <span class="tag">Chrome 149</span>
+        </div>
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">5</div>
+            <div class="project-stat-label">Test cases</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--success)">100%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">18.3s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">42</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">TC-03 Add to Cart &mdash; 8 min ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--success)">100%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div>
+        </div>
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px">SR</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">1 member</span>
+          <span class="project-env-tag" style="margin-left:auto;background:#EEF2FF;color:#4338CA;border-color:#C7D2FE">galaxus.ch</span>
+        </div>
+      </a>
+
+      <!-- Project 1 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#4F46E5">EC</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">E-Commerce Platform</div>
+            <div class="project-desc">Full regression suite for the storefront, cart, and checkout flows</div>
+          </div>
+          <span class="badge badge-success">Healthy</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">Playwright</span>
+          <span class="tag">Jest</span>
+          <span class="tag">Node.js</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">4,216</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--success)">94.2%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">7m 12s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">2,314</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">Last run #2314 &mdash; 2 min ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--success)">99%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-success" style="width:99%"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:3">SR</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2;background:#7C3AED;margin-left:-8px">MB</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:1;background:#059669;margin-left:-8px">LR</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">3 members</span>
+          <span class="project-env-tag" style="margin-left:auto">Production</span>
+        </div>
+      </a>
+
+      <!-- Project 2 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#0EA5E9">MB</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Mobile Banking App</div>
+            <div class="project-desc">End-to-end tests for iOS and Android banking flows</div>
+          </div>
+          <span class="badge badge-warning">Flaky</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">Detox</span>
+          <span class="tag">React Native</span>
+          <span class="tag">Jest</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">1,840</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--warning)">82.1%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">14m 38s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">892</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">Last run #891 &mdash; 1 hr ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--warning)">82%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-warning" style="width:82%"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2;background:#7C3AED">MB</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:1;background:#059669;margin-left:-8px">LR</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">2 members</span>
+          <span class="project-env-tag" style="margin-left:auto">Staging</span>
+        </div>
+      </a>
+
+      <!-- Project 3 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#10B981">PG</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Payment Gateway API</div>
+            <div class="project-desc">Integration and contract tests for payment processing endpoints</div>
+          </div>
+          <span class="badge badge-success">Healthy</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">Supertest</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">Pact</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">2,108</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--success)">99.1%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">3m 04s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">3,104</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">Last run #3104 &mdash; 12 min ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--success)">100%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:3">SR</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2;background:#7C3AED;margin-left:-8px">MB</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">2 members</span>
+          <span class="project-env-tag" style="margin-left:auto">Production</span>
+        </div>
+      </a>
+
+      <!-- Project 4 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#F59E0B">AD</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Admin Dashboard</div>
+            <div class="project-desc">UI regression and component tests for the internal admin panel</div>
+          </div>
+          <span class="badge badge-danger">Failing</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">Cypress</span>
+          <span class="tag">React</span>
+          <span class="tag">Testing Library</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">3,442</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--danger)">67.4%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">11m 22s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">1,204</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">Last run #1204 &mdash; 3 hr ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--danger)">67%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-danger" style="width:67%"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:3">SR</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2;background:#059669;margin-left:-8px">LR</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:1;background:#DB2777;margin-left:-8px">AF</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">3 members</span>
+          <span class="project-env-tag" style="margin-left:auto">Development</span>
+        </div>
+      </a>
+
+      <!-- Project 5 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#6366F1">AS</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Auth Service</div>
+            <div class="project-desc">Unit and integration tests for the authentication microservice</div>
+          </div>
+          <span class="badge badge-success">Healthy</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">Go</span>
+          <span class="tag">testify</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">1,612</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--success)">97.8%</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">1m 48s</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">5,641</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">Last run #5641 &mdash; 8 min ago</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--success)">98%</span>
+          </div>
+          <div class="progress"><div class="progress-bar progress-success" style="width:98%"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2;background:#7C3AED">MB</div>
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:1;background:#DB2777;margin-left:-8px">AF</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">2 members</span>
+          <span class="project-env-tag" style="margin-left:auto">Production</span>
+        </div>
+      </a>
+
+      <!-- Project 6 -->
+      <a class="project-card" href="project.html">
+        <div class="project-card-header">
+          <div class="project-icon" style="background:#8B5CF6">DP</div>
+          <div style="flex:1;min-width:0">
+            <div class="project-name">Data Pipeline</div>
+            <div class="project-desc">pytest suite validating ETL transforms and data integrity checks</div>
+          </div>
+          <span class="badge badge-neutral">No runs</span>
+        </div>
+
+        <div class="project-tags">
+          <span class="tag">pytest</span>
+          <span class="tag">Python</span>
+          <span class="tag">dbt</span>
+        </div>
+
+        <div class="project-stats">
+          <div class="project-stat">
+            <div class="project-stat-value">1,084</div>
+            <div class="project-stat-label">Tests</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value" style="color:var(--text-muted)">—</div>
+            <div class="project-stat-label">Pass rate</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">—</div>
+            <div class="project-stat-label">Avg run</div>
+          </div>
+          <div class="project-stat">
+            <div class="project-stat-value">0</div>
+            <div class="project-stat-label">Total runs</div>
+          </div>
+        </div>
+
+        <div class="project-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:500">No runs yet &mdash; set up CI to start</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--text-muted)">—</span>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:0%;background:var(--border)"></div></div>
+        </div>
+
+        <div class="project-footer">
+          <div class="avatar-stack">
+            <div class="avatar" style="width:24px;height:24px;font-size:10px;z-index:2">SR</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)">1 member</span>
+          <span class="project-env-tag" style="margin-left:auto;background:var(--bg);color:var(--text-muted);border-color:var(--border)">Not configured</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

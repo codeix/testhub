@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Test Runs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,.45);font-size:12px;font-weight:500;transition:color .12s" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">
+      <span style="font-size:13px">&#8592;</span> All Projects
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:30px;height:30px;border-radius:6px;background:#4F46E5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">EC</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-0.2px">E-Commerce</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">Platform</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="project.html"><span class="icon">&#9632;</span> Dashboard</a>
+    <a class="nav-item active" href="runs.html">
+      <span class="icon">&#9654;</span> Test Runs
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item" href="cases.html"><span class="icon">&#10003;</span> Test Cases</a>
+    <a class="nav-item" href="reports.html"><span class="icon">&#9741;</span> Reports</a>
+    <a class="nav-item" href="builder.html" style="background:rgba(99,102,241,.15);color:#A5B4FC;border:1px solid rgba(99,102,241,.25);margin-top:4px">
+      <span class="icon">&#9998;</span> Test Builder
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Project</div>
+      <a class="nav-item" href="#"><span class="icon">&#9881;</span> Pipelines</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="#"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+      <span class="sep">/</span>
+      <a href="project.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">E-Commerce Platform</a>
+      <span class="sep">/</span>
+      <span class="page">Test Runs</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon">&#128276;</button>
+      <button class="btn btn-primary">&#9654; Trigger Run</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Stats row -->
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Total Runs</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#9654;</div>
+        </div>
+        <div class="stat-value">2,314</div>
+        <div class="stat-change neutral">&#8212; all time</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Running Now</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#8635;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">3</div>
+        <div class="stat-change neutral">&#8212; 2 queued</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Avg Duration</span>
+          <div class="stat-icon" style="background:var(--bg)">&#9201;</div>
+        </div>
+        <div class="stat-value">7m 22s</div>
+        <div class="stat-change up">&#8595; 48s faster</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-header">
+          <span class="stat-label">Flaky Tests</span>
+          <div class="stat-icon" style="background:var(--warning-light);color:var(--warning)">&#9888;</div>
+        </div>
+        <div class="stat-value" style="color:var(--warning)">12</div>
+        <div class="stat-change down">&#8593; 4 new flakes</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <input class="search-input" type="text" placeholder="&#128269; Search runs, branches, suites..." />
+      <select class="filter-select">
+        <option>All statuses</option>
+        <option>Passed</option>
+        <option>Failed</option>
+        <option>Running</option>
+        <option>Flaky</option>
+        <option>Queued</option>
+      </select>
+      <select class="filter-select">
+        <option>All environments</option>
+        <option>Production</option>
+        <option>Staging</option>
+        <option>Development</option>
+      </select>
+      <select class="filter-select">
+        <option>All branches</option>
+        <option>main</option>
+        <option>release/v2.4</option>
+        <option>feature/auth</option>
+      </select>
+      <select class="filter-select">
+        <option>Last 7 days</option>
+        <option>Last 30 days</option>
+        <option>Last 90 days</option>
+        <option>All time</option>
+      </select>
+    </div>
+
+    <!-- Runs table -->
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Run ID</th>
+              <th>Suite</th>
+              <th>Branch</th>
+              <th>Environment</th>
+              <th>Status</th>
+              <th>Tests</th>
+              <th>Pass Rate</th>
+              <th>Duration</th>
+              <th>Triggered by</th>
+              <th>Started</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="fw-700">#2314</span></td>
+              <td>Full Regression</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-success">Passed</span></td>
+              <td>1,204 / 1,216</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">99.0%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:99%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">4m 12s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px">SR</div>
+                  <span>Push</span>
+                </div>
+              </td>
+              <td class="text-muted">2 min ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2313</span></td>
+              <td>Auth & Login</td>
+              <td><code>feature/auth</code></td>
+              <td><span class="env-tag">Staging</span></td>
+              <td><span class="badge badge-info">Running</span></td>
+              <td>148 / 240</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">—</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-primary" style="width:62%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">2m 05s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#7C3AED">MB</div>
+                  <span>Push</span>
+                </div>
+              </td>
+              <td class="text-muted">42 min ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2312</span></td>
+              <td>API Endpoints</td>
+              <td><code>release/v2.4</code></td>
+              <td><span class="env-tag">Staging</span></td>
+              <td><span class="badge badge-success">Passed</span></td>
+              <td>412 / 412</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">100%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:100%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">6m 48s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px">SR</div>
+                  <span>Schedule</span>
+                </div>
+              </td>
+              <td class="text-muted">2 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2311</span></td>
+              <td>UI Regression</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-danger">Failed</span></td>
+              <td>346 / 442</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">78.3%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-warning" style="width:78%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">11m 33s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#059669">LR</div>
+                  <span>Push</span>
+                </div>
+              </td>
+              <td class="text-muted">4 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2310</span></td>
+              <td>Performance</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-warning">Flaky</span></td>
+              <td>186 / 300</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">62.0%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-danger" style="width:62%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">18m 02s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px">SR</div>
+                  <span>Schedule</span>
+                </div>
+              </td>
+              <td class="text-muted">6 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2309</span></td>
+              <td>Smoke Tests</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-success">Passed</span></td>
+              <td>48 / 48</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px">100%</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar progress-success" style="width:100%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">1m 08s</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#7C3AED">MB</div>
+                  <span>Push</span>
+                </div>
+              </td>
+              <td class="text-muted">8 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2308</span></td>
+              <td>Full Regression</td>
+              <td><code>develop</code></td>
+              <td><span class="env-tag" style="background:#E0F2FE;color:#0369A1">Dev</span></td>
+              <td><span class="badge badge-neutral">Queued</span></td>
+              <td>— / 1,216</td>
+              <td>
+                <div style="min-width:90px">
+                  <span style="font-weight:600;font-size:12px;color:var(--text-muted)">Pending</span>
+                  <div class="progress" style="height:4px;margin-top:3px"><div class="progress-bar" style="width:0%;background:var(--border)"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">—</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#059669">LR</div>
+                  <span>Manual</span>
+                </div>
+              </td>
+              <td class="text-muted">Queued</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Pagination -->
+      <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;color:var(--text-muted)">Showing 7 of 2,314 runs</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" disabled>&#8592; Prev</button>
+          <button class="btn btn-outline btn-sm" style="background:var(--primary);color:#fff;border-color:var(--primary)">1</button>
+          <button class="btn btn-outline btn-sm">2</button>
+          <button class="btn btn-outline btn-sm">3</button>
+          <span style="padding:5px 4px;font-size:13px;color:var(--text-muted)">...</span>
+          <button class="btn btn-outline btn-sm">331</button>
+          <button class="btn btn-outline btn-sm">Next &#8594;</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

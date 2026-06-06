@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Test Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+
+    .tb-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ── Document editor ── */
+    .doc-side {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .doc-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    /* Header */
+    .doc-header {
+      padding: 28px 36px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .doc-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -.4px;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    .doc-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .doc-meta-item .icon { font-size: 13px; }
+
+    /* Steps list */
+    .doc-steps {
+      padding: 8px 0 0;
+    }
+    .doc-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 36px 9px 28px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background .08s, border-color .08s;
+      position: relative;
+    }
+    .doc-step:hover { background: #F8FAFC; }
+    .doc-step.active {
+      background: #EEF2FF;
+      border-left-color: var(--primary);
+    }
+    .doc-step.passed:not(.active) { opacity: .85; }
+
+    .doc-step-num {
+      font-size: 11.5px;
+      color: var(--text-light);
+      font-weight: 600;
+      width: 20px;
+      text-align: right;
+      flex-shrink: 0;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .doc-step.active .doc-step-num { color: var(--primary); font-weight: 800; }
+
+    /* Action badge */
+    .doc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 5px;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Step text */
+    .doc-step-body { flex: 1; min-width: 0; }
+    .doc-step-text {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .doc-step.active .doc-step-text { color: var(--text); }
+
+    /* Inline value chips inside step text */
+    .v {
+      display: inline-flex;
+      align-items: center;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      vertical-align: middle;
+    }
+    .doc-step.active .v {
+      background: #E0E7FF;
+      border-color: #C7D2FE;
+      color: var(--primary-dark);
+    }
+    /* Target element chip */
+    .el {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .doc-step.active .el { background: #DDD6FE; border-color: #A78BFA; color: #5B21B6; }
+
+    /* Selector hint shown on hover */
+    .doc-step-selector {
+      font-size: 10.5px;
+      color: var(--text-light);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      margin-top: 2px;
+      display: none;
+    }
+    .doc-step:hover .doc-step-selector,
+    .doc-step.active .doc-step-selector { display: block; }
+    .doc-step.active .doc-step-selector { color: #818CF8; }
+
+    /* Step status dot */
+    .doc-step-status {
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 3px;
+      width: 16px;
+      text-align: center;
+    }
+
+    /* Section label */
+    .doc-section {
+      padding: 14px 36px 4px 36px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-section::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* Add step row */
+    .doc-add {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 36px 10px 28px;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: color .1s;
+    }
+    .doc-add:hover { color: var(--primary); }
+    .doc-add-icon {
+      width: 22px; height: 22px;
+      border-radius: 5px;
+      border: 1.5px dashed var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      transition: border-color .1s, color .1s;
+    }
+    .doc-add:hover .doc-add-icon { border-color: var(--primary); }
+    .doc-add-text { font-size: 13.5px; font-weight: 500; }
+
+    /* AI bar */
+    .tb-ai-bar {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tb-ai-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .tb-ai-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    .tb-ai-input::placeholder { color: var(--text-light); }
+    .tb-ai-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+    .tb-ai-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+      transition: background .12s;
+    }
+    .tb-ai-btn:hover { background: var(--primary-dark); }
+
+    /* ── Right panel ── */
+    .tb-right {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .tb-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .tb-tab {
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      background: none;
+      border-top: none; border-left: none; border-right: none;
+      font-family: 'Inter', sans-serif;
+      transition: color .1s;
+      white-space: nowrap;
+    }
+    .tb-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+    .tb-tab:hover  { color: var(--text); }
+
+    .tb-panel { flex: 1; overflow: hidden; display: none; flex-direction: column; }
+    .tb-panel.active { display: flex; }
+
+    /* Browser preview */
+    .tb-browser-scroll { flex: 1; overflow: auto; background: #E8ECF0; padding: 16px; }
+    .tb-browser-frame {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.16), 0 1px 4px rgba(0,0,0,.08);
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .tb-chrome { background: #F0F0F0; border-bottom: 1px solid #D4D4D4; padding: 8px 12px; }
+    .tb-chrome-top { display: flex; align-items: center; gap: 8px; }
+    .tb-dots { display: flex; gap: 4px; }
+    .tb-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .tb-url-bar {
+      flex: 1; background: #fff; border: 1px solid #D1D5DB; border-radius: 99px;
+      padding: 3px 10px; font-size: 11px; color: #374151;
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* Mock page */
+    .mp2-nav { background: #111827; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .mp2-nav-logo { color: #fff; font-weight: 800; font-size: 13px; }
+    .mp2-nav-links { display: flex; gap: 14px; }
+    .mp2-nav-links a { color: rgba(255,255,255,.6); font-size: 11px; text-decoration: none; }
+    .mp2-cart { background: #4F46E5; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .mp2-cart-ct { background: #EF4444; color: #fff; width: 14px; height: 14px; border-radius: 50%; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .mp2-body { padding: 14px 18px; }
+    .mp2-bc { font-size: 10px; color: #9CA3AF; margin-bottom: 10px; }
+    .mp2-bc a { color: #4F46E5; text-decoration: none; }
+    .mp2-product { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .mp2-img { background: linear-gradient(135deg,#F3F4F6,#E5E7EB); border-radius: 6px; min-height: 160px; display: flex; align-items: center; justify-content: center; color: #9CA3AF; font-size: 36px; position: relative; }
+    .mp2-sale { position: absolute; top: 8px; left: 8px; background: #EF4444; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+    .mp2-brand { font-size: 9px; font-weight: 700; color: #4F46E5; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+    .mp2-name  { font-size: 14px; font-weight: 800; color: #111827; margin-bottom: 5px; letter-spacing: -.3px; line-height: 1.2; }
+    .mp2-stars { color: #F59E0B; font-size: 10px; margin-bottom: 6px; }
+    .mp2-price { font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 10px; letter-spacing: -.4px; }
+    .mp2-price .old { font-size: 11px; color: #9CA3AF; font-weight: 400; text-decoration: line-through; margin-left: 4px; }
+    .mp2-lbl  { font-size: 9px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+    .mp2-sizes { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+    .mp2-sz { width: 28px; height: 28px; border-radius: 5px; border: 1.5px solid #D1D5DB; background: #fff; font-size: 10px; font-weight: 600; cursor: pointer; color: #374151; display: flex; align-items: center; justify-content: center; }
+    .mp2-sz.on { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; }
+    .mp2-colors { display: flex; gap: 6px; margin-bottom: 12px; }
+    .mp2-sw { width: 18px; height: 18px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .mp2-sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #4F46E5; }
+
+    .mp2-atc-wrap { position: relative; padding-top: 22px; }
+    .mp2-atc-tooltip {
+      position: absolute; top: 0; left: 0;
+      background: var(--primary); color: #fff;
+      font-size: 9.5px; font-family: 'SF Mono', monospace; font-weight: 600;
+      padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .mp2-atc-tooltip .step-ref { background: rgba(255,255,255,.2); border-radius: 3px; padding: 0 4px; }
+    .mp2-atc {
+      width: 100%; padding: 9px;
+      background: #4F46E5; color: #fff;
+      border: 2px solid #6366F1; border-radius: 6px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 0 0 4px rgba(79,70,229,.2);
+      animation: pulse-shadow 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse-shadow {
+      0%,100% { box-shadow: 0 0 0 4px rgba(79,70,229,.2); }
+      50%      { box-shadow: 0 0 0 8px rgba(79,70,229,.06); }
+    }
+
+    /* Generated code */
+    .tb-code-panel { flex: 1; overflow: auto; padding: 14px; background: #0D1117; }
+    .tb-gen-code {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11.5px; line-height: 1.75; color: #C9D1D9;
+    }
+    .tb-gen-code .kw  { color: #79C0FF; }
+    .tb-gen-code .fn  { color: #D2A8FF; }
+    .tb-gen-code .str { color: #A5D6FF; }
+    .tb-gen-code .cmt { color: #484F58; font-style: italic; }
+    .tb-gen-code .hl  { background: rgba(79,70,229,.22); display: block; border-radius: 3px; padding: 0 6px; margin: 0 -6px; }
+
+    /* Output */
+    .tb-output { flex: 1; overflow: auto; padding: 14px; background: #0D1117; }
+    .tb-output-line { font-family: 'SF Mono','Fira Code',monospace; font-size: 12px; line-height: 1.7; display: flex; gap: 10px; }
+    .tb-out-ts   { color: #484F58; flex-shrink: 0; }
+    .tb-out-pass { color: #3FB950; }
+    .tb-out-info { color: #79C0FF; }
+    .tb-run-summary {
+      margin: 0 0 12px; padding: 10px 14px;
+      background: rgba(63,185,80,.08); border: 1px solid rgba(63,185,80,.2); border-radius: 6px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px; font-family: 'Inter', sans-serif;
+    }
+    .tb-run-summary .lbl { font-weight: 700; color: #3FB950; }
+    .tb-run-summary .sub { color: #484F58; margin-left: auto; font-size: 11px; }
+  </style>
+</head>
+<body class="builder-body">
+
+<!-- Top bar -->
+<header class="builder-topbar">
+  <div class="topbar-breadcrumb" style="font-size:12.5px">
+    <a href="index.html" style="color:var(--text-muted);text-decoration:none" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+    <span class="sep">/</span>
+    <a href="project.html" style="color:var(--text-muted);text-decoration:none" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">E-Commerce Platform</a>
+    <span class="sep">/</span>
+    <a href="cases.html" style="color:var(--text-muted);text-decoration:none" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Test Cases</a>
+    <span class="sep">/</span>
+    <span class="page">Builder</span>
+  </div>
+
+  <div style="width:1px;height:20px;background:var(--border);margin:0 6px"></div>
+  <span class="badge badge-warning" style="font-size:10.5px">Unsaved</span>
+
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <select class="filter-select" style="font-size:12px;padding:5px 10px">
+      <option>Playwright</option>
+      <option>Cypress</option>
+      <option>Selenium</option>
+    </select>
+    <select class="filter-select" style="font-size:12px;padding:5px 10px">
+      <option>TypeScript</option>
+      <option>JavaScript</option>
+      <option>Python</option>
+    </select>
+    <div style="width:1px;height:20px;background:var(--border)"></div>
+    <button class="btn btn-outline" style="font-size:12.5px;gap:5px">
+      <span style="color:var(--danger);font-size:11px">&#9679;</span> Record
+    </button>
+    <button class="btn btn-outline" style="font-size:12.5px" onclick="switchTab('output')">&#9654; Run</button>
+    <button class="btn btn-primary" style="font-size:12.5px">&#10003; Save</button>
+  </div>
+</header>
+
+<!-- Panels -->
+<div class="tb-layout">
+
+  <!-- ══════════ LEFT: DOCUMENT EDITOR ══════════ -->
+  <div class="doc-side">
+    <div class="doc-scroll">
+
+      <!-- Test header -->
+      <div class="doc-header">
+        <div class="doc-title">Checkout flow — add product to cart</div>
+        <div class="doc-meta">
+          <div class="doc-meta-item">
+            <span class="icon">&#128193;</span>
+            <span>E-Commerce Platform</span>
+          </div>
+          <span style="color:var(--border)">&#8226;</span>
+          <div class="doc-meta-item">
+            <span class="icon">&#9632;</span>
+            <span>Full Regression</span>
+          </div>
+          <span style="color:var(--border)">&#8226;</span>
+          <div class="doc-meta-item">
+            <span class="icon">&#128197;</span>
+            <span>Updated May 30, 2026</span>
+          </div>
+          <span style="color:var(--border)">&#8226;</span>
+          <div class="doc-meta-item">
+            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--success)"></span>
+            <span>Last run passed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="doc-steps">
+
+        <div class="doc-section">Setup</div>
+
+        <!-- 1 -->
+        <div class="doc-step passed">
+          <div class="doc-step-num">1</div>
+          <div class="doc-badge" style="background:#DBEAFE;color:#1E40AF" title="Navigate">&#8594;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Open the product page for <span class="el">Running Shoes Pro V3</span></div>
+            <div class="doc-step-selector">navigate &rarr; https://shop.example.com/products/running-shoes-pro-v3</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--success)">&#10003;</div>
+        </div>
+
+        <!-- 2 -->
+        <div class="doc-step passed">
+          <div class="doc-step-num">2</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the page title contains <span class="v">"Running Shoes Pro"</span></div>
+            <div class="doc-step-selector">assert title contains "Running Shoes Pro"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--success)">&#10003;</div>
+        </div>
+
+        <div class="doc-section">Configure product</div>
+
+        <!-- 3 -->
+        <div class="doc-step passed">
+          <div class="doc-step-num">3</div>
+          <div class="doc-badge" style="background:#EEF2FF;color:#4338CA" title="Click">&#9654;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Select size <span class="el">42</span></div>
+            <div class="doc-step-selector">click [data-testid="size-42"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--success)">&#10003;</div>
+        </div>
+
+        <!-- 4 -->
+        <div class="doc-step passed">
+          <div class="doc-step-num">4</div>
+          <div class="doc-badge" style="background:#EEF2FF;color:#4338CA" title="Click">&#9654;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Select the <span class="el">Blue</span> color option</div>
+            <div class="doc-step-selector">click [data-testid="color-blue"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--success)">&#10003;</div>
+        </div>
+
+        <!-- 5 -->
+        <div class="doc-step passed">
+          <div class="doc-step-num">5</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the price shows <span class="v">"$129.99"</span></div>
+            <div class="doc-step-selector">assert text .product-price equals "$129.99"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--success)">&#10003;</div>
+        </div>
+
+        <div class="doc-section">Add to cart</div>
+
+        <!-- 6 — ACTIVE -->
+        <div class="doc-step active">
+          <div class="doc-step-num">6</div>
+          <div class="doc-badge" style="background:#C7D2FE;color:#3730A3" title="Click">&#9654;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Click the <span class="el">Add to Cart</span> button</div>
+            <div class="doc-step-selector">click button[data-testid="add-to-cart"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--primary)">&#9654;</div>
+        </div>
+
+        <!-- 7 -->
+        <div class="doc-step">
+          <div class="doc-step-num">7</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the cart shows <span class="v">"1"</span> item</div>
+            <div class="doc-step-selector">assert text [data-testid="cart-count"] equals "1"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 8 -->
+        <div class="doc-step">
+          <div class="doc-step-num">8</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the <span class="el">cart notification</span> is visible</div>
+            <div class="doc-step-selector">assert element .cart-notification visible</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <div class="doc-section">Checkout</div>
+
+        <!-- 9 -->
+        <div class="doc-step">
+          <div class="doc-step-num">9</div>
+          <div class="doc-badge" style="background:#EEF2FF;color:#4338CA" title="Click">&#9654;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Click <span class="el">Proceed to Checkout</span></div>
+            <div class="doc-step-selector">click [data-testid="checkout-btn"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 10 -->
+        <div class="doc-step">
+          <div class="doc-step-num">10</div>
+          <div class="doc-badge" style="background:#F1F5F9;color:#64748B" title="Wait">&#9201;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Wait for the <span class="el">email input</span> to appear</div>
+            <div class="doc-step-selector">wait element input[name="email"] visible</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 11 -->
+        <div class="doc-step">
+          <div class="doc-step-num">11</div>
+          <div class="doc-badge" style="background:#FEF3C7;color:#92400E" title="Type">&#9998;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Type <span class="v">"test@example.com"</span> in the email field</div>
+            <div class="doc-step-selector">fill input[name="email"] with "test@example.com"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 12 -->
+        <div class="doc-step">
+          <div class="doc-step-num">12</div>
+          <div class="doc-badge" style="background:#FEF3C7;color:#92400E" title="Type">&#9998;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Type <span class="v">"4111 1111 1111 1111"</span> in the card number field</div>
+            <div class="doc-step-selector">fill input[name="card-number"] with "4111 1111 1111 1111"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 13 -->
+        <div class="doc-step">
+          <div class="doc-step-num">13</div>
+          <div class="doc-badge" style="background:#FEF3C7;color:#92400E" title="Type">&#9998;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Type <span class="v">"12/28"</span> in the expiry field and <span class="v">"123"</span> in CVV</div>
+            <div class="doc-step-selector">fill input[name="expiry"] · fill input[name="cvv"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 14 -->
+        <div class="doc-step">
+          <div class="doc-step-num">14</div>
+          <div class="doc-badge" style="background:#EEF2FF;color:#4338CA" title="Click">&#9654;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Click <span class="el">Place Order</span></div>
+            <div class="doc-step-selector">click button[data-testid="place-order"]</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <div class="doc-section">Verify confirmation</div>
+
+        <!-- 15 -->
+        <div class="doc-step">
+          <div class="doc-step-num">15</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the URL contains <span class="v">"/order-confirmation"</span></div>
+            <div class="doc-step-selector">assert url contains "/order-confirmation"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 16 -->
+        <div class="doc-step">
+          <div class="doc-step-num">16</div>
+          <div class="doc-badge" style="background:#D1FAE5;color:#065F46" title="Verify">&#10003;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Verify the heading says <span class="v">"Order Confirmed"</span></div>
+            <div class="doc-step-selector">assert text h1 contains "Order Confirmed"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- 17 -->
+        <div class="doc-step">
+          <div class="doc-step-num">17</div>
+          <div class="doc-badge" style="background:#F3E8FF;color:#6D28D9" title="Screenshot">&#128247;</div>
+          <div class="doc-step-body">
+            <div class="doc-step-text">Take a screenshot named <span class="v">"order-confirmation"</span></div>
+            <div class="doc-step-selector">screenshot "order-confirmation"</div>
+          </div>
+          <div class="doc-step-status" style="color:var(--text-light)">&#9711;</div>
+        </div>
+
+        <!-- Add step -->
+        <div class="doc-add">
+          <div class="doc-add-icon">&#43;</div>
+          <div class="doc-add-text">Add a step&hellip;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AI generate bar -->
+    <div class="tb-ai-bar">
+      <div class="tb-ai-label">&#10024; AI</div>
+      <input class="tb-ai-input" type="text"
+        placeholder='e.g. "verify a confirmation email was sent to test@example.com"' />
+      <button class="tb-ai-btn">&#9998; Generate</button>
+    </div>
+  </div>
+
+  <!-- ══════════ RIGHT: PANELS ══════════ -->
+  <div class="tb-right">
+    <div class="tb-tabs">
+      <button class="tb-tab active" onclick="switchTab('browser')">&#127760; Preview</button>
+      <button class="tb-tab" onclick="switchTab('code')">&#10092;&#10093; Generated</button>
+      <button class="tb-tab" onclick="switchTab('output')">&#9654; Output</button>
+    </div>
+
+    <!-- Browser Preview -->
+    <div id="panel-browser" class="tb-panel active">
+      <div style="padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <div style="font-size:12px;color:var(--text-muted);font-weight:500">
+          Previewing <strong style="color:var(--primary)">Step 6</strong> — Click the Add to Cart button
+        </div>
+        <select class="filter-select" style="font-size:11.5px;padding:3px 8px">
+          <option>Desktop 1280×720</option>
+          <option>Mobile 390×844</option>
+        </select>
+      </div>
+      <div class="tb-browser-scroll">
+        <div class="tb-browser-frame">
+          <div class="tb-chrome">
+            <div class="tb-chrome-top">
+              <div class="tb-dots">
+                <div class="tb-dot" style="background:#FF5F57"></div>
+                <div class="tb-dot" style="background:#FEBC2E"></div>
+                <div class="tb-dot" style="background:#28C840"></div>
+              </div>
+              <div class="tb-url-bar">
+                <span style="color:#10B981;font-size:10px">&#128274;</span>
+                <span style="color:#374151">shop.example.com</span>
+                <span style="color:#9CA3AF">/products/running-shoes-pro-v3</span>
+              </div>
+            </div>
+          </div>
+          <div style="background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111827">
+            <div class="mp2-nav">
+              <div class="mp2-nav-logo">ShopPro</div>
+              <div class="mp2-nav-links"><a href="#">Men</a><a href="#">Women</a><a href="#">Sale</a></div>
+              <button class="mp2-cart">&#128722; Cart <span class="mp2-cart-ct">0</span></button>
+            </div>
+            <div class="mp2-body">
+              <div class="mp2-bc"><a href="#">Home</a> &rsaquo; <a href="#">Running</a> &rsaquo; Running Shoes Pro V3</div>
+              <div class="mp2-product">
+                <div class="mp2-img">
+                  <div class="mp2-sale">SALE</div>
+                  <span>&#128286;</span>
+                </div>
+                <div>
+                  <div class="mp2-brand">Nike Running</div>
+                  <div class="mp2-name">Running Shoes Pro V3</div>
+                  <div class="mp2-stars">&#9733;&#9733;&#9733;&#9733;&#9734; <span style="color:#9CA3AF;font-size:10px">(128)</span></div>
+                  <div class="mp2-price">$129.99 <span class="old">$159.99</span></div>
+                  <div class="mp2-lbl">Size</div>
+                  <div class="mp2-sizes">
+                    <div class="mp2-sz">40</div><div class="mp2-sz">41</div>
+                    <div class="mp2-sz on">42</div><div class="mp2-sz">43</div><div class="mp2-sz">44</div>
+                  </div>
+                  <div class="mp2-lbl">Color</div>
+                  <div class="mp2-colors" style="margin-bottom:12px">
+                    <div class="mp2-sw on" style="background:#3B82F6"></div>
+                    <div class="mp2-sw" style="background:#111827"></div>
+                    <div class="mp2-sw" style="background:#EF4444"></div>
+                    <div class="mp2-sw" style="background:#E5E7EB"></div>
+                  </div>
+                  <div class="mp2-atc-wrap">
+                    <div class="mp2-atc-tooltip">
+                      Add to Cart button
+                      <span class="step-ref">Step 6</span>
+                    </div>
+                    <button class="mp2-atc">&#43; Add to Cart</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated Code -->
+    <div id="panel-code" class="tb-panel">
+      <div style="padding:9px 14px;border-bottom:1px solid #21262D;background:#161B22;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span style="font-size:11.5px;font-weight:700;color:#8B949E">&#9654; Playwright &middot; TypeScript</span>
+        <button class="btn btn-outline btn-sm" style="font-size:11px;background:#161B22;border-color:#30363D;color:#8B949E">&#128203; Copy</button>
+      </div>
+      <div class="tb-code-panel">
+        <div class="tb-gen-code">
+<span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+&nbsp;
+<span class="kw">test</span>(<span class="str">'Checkout flow — add product to cart'</span>, <span class="kw">async</span> ({ page }) =&gt; {
+&nbsp;
+  <span class="cmt">// Open the product page</span>
+  <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'https://shop.example.com/products/running-shoes-pro-v3'</span>);
+&nbsp;
+  <span class="cmt">// Verify the page title contains "Running Shoes Pro"</span>
+  <span class="kw">await</span> expect(page).<span class="fn">toHaveTitle</span>(<span class="str">/Running Shoes Pro/</span>);
+&nbsp;
+  <span class="cmt">// Select size 42</span>
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'[data-testid="size-42"]'</span>);
+&nbsp;
+  <span class="cmt">// Select the Blue color option</span>
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'[data-testid="color-blue"]'</span>);
+&nbsp;
+  <span class="cmt">// Verify the price shows "$129.99"</span>
+  <span class="kw">await</span> expect(page.<span class="fn">locator</span>(<span class="str">'.product-price'</span>)).<span class="fn">toHaveText</span>(<span class="str">'$129.99'</span>);
+&nbsp;
+<span class="hl">  <span class="cmt">// Click the Add to Cart button  ← Step 6</span>
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'button[data-testid="add-to-cart"]'</span>);</span>
+&nbsp;
+  <span class="cmt">// Verify the cart shows "1" item</span>
+  <span class="kw">await</span> expect(page.<span class="fn">locator</span>(<span class="str">'[data-testid="cart-count"]'</span>)).<span class="fn">toHaveText</span>(<span class="str">'1'</span>);
+&nbsp;
+  <span class="cmt">// Verify the cart notification is visible</span>
+  <span class="kw">await</span> expect(page.<span class="fn">locator</span>(<span class="str">'.cart-notification'</span>)).<span class="fn">toBeVisible</span>();
+&nbsp;
+  <span class="cmt">// Click Proceed to Checkout</span>
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'[data-testid="checkout-btn"]'</span>);
+&nbsp;
+  <span class="cmt">// Wait for the email input to appear</span>
+  <span class="kw">await</span> page.<span class="fn">waitForSelector</span>(<span class="str">"input[name='email']"</span>);
+&nbsp;
+  <span class="cmt">// Type contact &amp; payment details</span>
+  <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">"input[name='email']"</span>, <span class="str">'test@example.com'</span>);
+  <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">"input[name='card-number']"</span>, <span class="str">'4111 1111 1111 1111'</span>);
+  <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">"input[name='expiry']"</span>, <span class="str">'12/28'</span>);
+  <span class="kw">await</span> page.<span class="fn">fill</span>(<span class="str">"input[name='cvv']"</span>, <span class="str">'123'</span>);
+&nbsp;
+  <span class="cmt">// Click Place Order</span>
+  <span class="kw">await</span> page.<span class="fn">click</span>(<span class="str">'button[data-testid="place-order"]'</span>);
+&nbsp;
+  <span class="cmt">// Verify the URL and heading confirm the order</span>
+  <span class="kw">await</span> expect(page).<span class="fn">toHaveURL</span>(<span class="str">/order-confirmation/</span>);
+  <span class="kw">await</span> expect(page.<span class="fn">locator</span>(<span class="str">'h1'</span>)).<span class="fn">toContainText</span>(<span class="str">'Order Confirmed'</span>);
+  <span class="kw">await</span> page.<span class="fn">screenshot</span>({ path: <span class="str">'order-confirmation.png'</span> });
+&nbsp;
+});
+        </div>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div id="panel-output" class="tb-panel">
+      <div style="padding:8px 14px;border-bottom:1px solid #21262D;background:#161B22;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span style="font-size:11.5px;font-weight:700;color:#3FB950">&#10003; Last run passed &middot; 8.4s</span>
+        <button class="btn btn-outline btn-sm" style="font-size:11px;background:#161B22;border-color:#30363D;color:#8B949E">&#9654; Run again</button>
+      </div>
+      <div class="tb-output">
+        <div class="tb-run-summary">
+          <span style="font-size:15px">&#10003;</span>
+          <span class="lbl">All 17 steps passed</span>
+          <span class="sub">8.412s &middot; Chromium &middot; Desktop 1280×720</span>
+        </div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:00.000</span><span class="tb-out-info">&#9658; Checkout flow — add product to cart</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:00.041</span><span class="tb-out-info">  &#9656; Open the product page for Running Shoes Pro V3</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.218</span><span class="tb-out-pass">  ✓ 1177ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.221</span><span class="tb-out-info">  &#9656; Verify the page title contains "Running Shoes Pro"</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.234</span><span class="tb-out-pass">  ✓ 13ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.250</span><span class="tb-out-info">  &#9656; Select size 42</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.388</span><span class="tb-out-pass">  ✓ 138ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.389</span><span class="tb-out-info">  &#9656; Select the Blue color option</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.502</span><span class="tb-out-pass">  ✓ 113ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.503</span><span class="tb-out-info">  &#9656; Verify the price shows "$129.99"</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.519</span><span class="tb-out-pass">  ✓ 16ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.520</span><span class="tb-out-info">  &#9656; Click the Add to Cart button</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.788</span><span class="tb-out-pass">  ✓ 268ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.789</span><span class="tb-out-info">  &#9656; Verify the cart shows "1" item</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.914</span><span class="tb-out-pass">  ✓ 125ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:01.930</span><span class="tb-out-info">  &#9656; Click Proceed to Checkout</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:02.204</span><span class="tb-out-pass">  ✓ 274ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:02.205</span><span class="tb-out-info">  &#9656; Wait for the email input to appear</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:02.689</span><span class="tb-out-pass">  ✓ 484ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:02.690</span><span class="tb-out-info">  &#9656; Type contact &amp; payment details</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:05.812</span><span class="tb-out-pass">  ✓ 3122ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:05.813</span><span class="tb-out-info">  &#9656; Click Place Order</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:08.194</span><span class="tb-out-pass">  ✓ 2381ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:08.194</span><span class="tb-out-info">  &#9656; Verify the URL and heading confirm the order</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:08.399</span><span class="tb-out-pass">  ✓ 205ms</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:08.399</span><span class="tb-out-info">  &#9656; Take a screenshot "order-confirmation"</span></div>
+        <div class="tb-output-line"><span class="tb-out-ts">00:08.412</span><span class="tb-out-pass">  ✓ 13ms</span></div>
+        <div style="margin-top:10px" class="tb-output-line"><span class="tb-out-ts">00:08.412</span><span class="tb-out-pass">&#10003; 1 passed (8.4s)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tb-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['browser','code','output'][i] === name);
+  });
+  document.querySelectorAll('.tb-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + name);
+  });
+}
+</script>
+</body>
+</html>

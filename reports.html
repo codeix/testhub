@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — Reports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,.45);font-size:12px;font-weight:500;transition:color .12s" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">
+      <span style="font-size:13px">&#8592;</span> All Projects
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:30px;height:30px;border-radius:6px;background:#4F46E5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">EC</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-0.2px">E-Commerce</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">Platform</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="project.html"><span class="icon">&#9632;</span> Dashboard</a>
+    <a class="nav-item" href="runs.html">
+      <span class="icon">&#9654;</span> Test Runs
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item" href="cases.html"><span class="icon">&#10003;</span> Test Cases</a>
+    <a class="nav-item active" href="reports.html"><span class="icon">&#9741;</span> Reports</a>
+    <a class="nav-item" href="builder.html" style="background:rgba(99,102,241,.15);color:#A5B4FC;border:1px solid rgba(99,102,241,.25);margin-top:4px">
+      <span class="icon">&#9998;</span> Test Builder
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Project</div>
+      <a class="nav-item" href="#"><span class="icon">&#9881;</span> Pipelines</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="#"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+      <span class="sep">/</span>
+      <a href="project.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">E-Commerce Platform</a>
+      <span class="sep">/</span>
+      <span class="page">Reports</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon">&#128276;</button>
+      <button class="btn btn-outline">&#8675; Export PDF</button>
+      <button class="btn btn-primary">&#43; New Report</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- KPI row -->
+    <div class="stats-grid">
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Pass Rate (30d)</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#10003;</div>
+        </div>
+        <div class="stat-value" style="color:var(--success)">94.2%</div>
+        <div class="stat-change up">&#8593; +2.1% vs prev period</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Avg Build Time</span>
+          <div class="stat-icon" style="background:var(--bg)">&#9201;</div>
+        </div>
+        <div class="stat-value">7m 22s</div>
+        <div class="stat-change up">&#8595; 48s faster</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Test Coverage</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#128200;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">92.8%</div>
+        <div class="stat-change up">&#8593; +1.4%</div>
+      </div>
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">MTTR</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128312;</div>
+        </div>
+        <div class="stat-value">14m</div>
+        <div class="stat-change up">&#8595; 6m faster</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Pass rate trend -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Pass Rate Trend — Last 30 Days</span>
+        </div>
+        <div class="card-body">
+          <div style="position:relative;height:140px;display:flex;align-items:flex-end;gap:3px;padding-bottom:20px">
+            <!-- 30 bars representing daily pass rate -->
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:88%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:91%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:85%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:90%"></div>
+            <div style="flex:1;background:var(--warning);border-radius:2px 2px 0 0;opacity:.7;height:72%"></div>
+            <div style="flex:1;background:var(--warning);border-radius:2px 2px 0 0;opacity:.7;height:68%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:93%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:95%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:94%"></div>
+            <div style="flex:1;background:var(--danger);border-radius:2px 2px 0 0;opacity:.7;height:60%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:89%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:92%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:96%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:98%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:97%"></div>
+            <div style="flex:1;background:var(--warning);border-radius:2px 2px 0 0;opacity:.7;height:74%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:91%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:93%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:95%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:99%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:97%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:96%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:94%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:93%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:95%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:96%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:94%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;opacity:.7;height:95%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;height:96%"></div>
+            <div style="flex:1;background:var(--success);border-radius:2px 2px 0 0;height:94%"></div>
+            <!-- axis labels -->
+            <div style="position:absolute;bottom:0;left:0;font-size:10px;color:var(--text-muted)">May 1</div>
+            <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-muted)">May 15</div>
+            <div style="position:absolute;bottom:0;right:0;font-size:10px;color:var(--text-muted)">May 30</div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px">
+            <div style="text-align:center;flex:1;padding:12px;background:var(--success-light);border-radius:8px">
+              <div style="font-size:20px;font-weight:800;color:var(--success)">94.2%</div>
+              <div style="font-size:11px;color:#065F46;margin-top:2px">Avg Pass Rate</div>
+            </div>
+            <div style="text-align:center;flex:1;padding:12px;background:var(--danger-light);border-radius:8px">
+              <div style="font-size:20px;font-weight:800;color:var(--danger)">60%</div>
+              <div style="font-size:11px;color:#991B1B;margin-top:2px">Worst Day</div>
+            </div>
+            <div style="text-align:center;flex:1;padding:12px;background:var(--primary-light);border-radius:8px">
+              <div style="font-size:20px;font-weight:800;color:var(--primary)">100%</div>
+              <div style="font-size:11px;color:var(--primary-dark);margin-top:2px">Best Day</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coverage by suite -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Coverage by Suite</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">Auth &amp; Login</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success)">98%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-success" style="width:98%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">API Endpoints</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success)">96%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-success" style="width:96%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">Security</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success)">95%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-success" style="width:95%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">Integration</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success)">91%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-success" style="width:91%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">UI Regression</span>
+                <span style="font-size:13px;font-weight:700;color:var(--warning)">78%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-warning" style="width:78%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:500">Performance</span>
+                <span style="font-size:13px;font-weight:700;color:var(--danger)">62%</span>
+              </div>
+              <div class="progress"><div class="progress-bar progress-danger" style="width:62%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved reports table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Saved Reports</span>
+        <div style="display:flex;gap:8px">
+          <select class="filter-select"><option>All types</option><option>Regression</option><option>Coverage</option><option>Performance</option></select>
+        </div>
+      </div>
+      <div class="card-body" style="padding-top:12px">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Report Name</th>
+                <th>Type</th>
+                <th>Period</th>
+                <th>Pass Rate</th>
+                <th>Coverage</th>
+                <th>Generated by</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="fw-600">May 2026 — Full Regression</span></td>
+                <td><span class="badge badge-info">Regression</span></td>
+                <td>May 1 – May 30</td>
+                <td><span style="color:var(--success);font-weight:700">94.2%</span></td>
+                <td>92.8%</td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar" style="width:22px;height:22px;font-size:10px">SR</div>
+                    Sam Riolo
+                  </div>
+                </td>
+                <td class="text-muted">May 30, 2026</td>
+                <td><button class="btn btn-outline btn-sm">&#8675; PDF</button></td>
+              </tr>
+              <tr>
+                <td><span class="fw-600">Release v2.4 — QA Sign-off</span></td>
+                <td><span class="badge badge-success">Sign-off</span></td>
+                <td>May 20 – May 25</td>
+                <td><span style="color:var(--success);font-weight:700">99.1%</span></td>
+                <td>96.2%</td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#7C3AED">MB</div>
+                    Marco Bianchi
+                  </div>
+                </td>
+                <td class="text-muted">May 25, 2026</td>
+                <td><button class="btn btn-outline btn-sm">&#8675; PDF</button></td>
+              </tr>
+              <tr>
+                <td><span class="fw-600">Performance Audit — Q2</span></td>
+                <td><span class="badge badge-warning">Performance</span></td>
+                <td>Apr 1 – May 30</td>
+                <td><span style="color:var(--warning);font-weight:700">72.4%</span></td>
+                <td>88.0%</td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#059669">LR</div>
+                    Laura Romano
+                  </div>
+                </td>
+                <td class="text-muted">May 30, 2026</td>
+                <td><button class="btn btn-outline btn-sm">&#8675; PDF</button></td>
+              </tr>
+              <tr>
+                <td><span class="fw-600">April 2026 — Full Regression</span></td>
+                <td><span class="badge badge-info">Regression</span></td>
+                <td>Apr 1 – Apr 30</td>
+                <td><span style="color:var(--success);font-weight:700">92.1%</span></td>
+                <td>91.4%</td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar" style="width:22px;height:22px;font-size:10px">SR</div>
+                    Sam Riolo
+                  </div>
+                </td>
+                <td class="text-muted">Apr 30, 2026</td>
+                <td><button class="btn btn-outline btn-sm">&#8675; PDF</button></td>
+              </tr>
+              <tr>
+                <td><span class="fw-600">Security Audit — May 2026</span></td>
+                <td><span class="badge badge-danger">Security</span></td>
+                <td>May 1 – May 30</td>
+                <td><span style="color:var(--success);font-weight:700">100%</span></td>
+                <td>95.0%</td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar" style="width:22px;height:22px;font-size:10px;background:#7C3AED">MB</div>
+                    Marco Bianchi
+                  </div>
+                </td>
+                <td class="text-muted">May 28, 2026</td>
+                <td><button class="btn btn-outline btn-sm">&#8675; PDF</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

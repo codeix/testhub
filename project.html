@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditHub — E-Commerce Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo" style="flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px">
+    <a href="index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,.45);font-size:12px;font-weight:500;transition:color .12s" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">
+      <span style="font-size:13px">&#8592;</span> All Projects
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="project-icon" style="width:30px;height:30px;border-radius:6px;background:#4F46E5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">EC</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:-0.2px">E-Commerce</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">Platform</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="project.html"><span class="icon">&#9632;</span> Dashboard</a>
+    <a class="nav-item" href="runs.html">
+      <span class="icon">&#9654;</span> Test Runs
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item" href="cases.html"><span class="icon">&#10003;</span> Test Cases</a>
+    <a class="nav-item" href="reports.html"><span class="icon">&#9741;</span> Reports</a>
+    <a class="nav-item" href="builder.html" style="background:rgba(99,102,241,.15);color:#A5B4FC;border:1px solid rgba(99,102,241,.25);margin-top:4px">
+      <span class="icon">&#9998;</span> Test Builder
+    </a>
+    <div class="nav-section">
+      <div class="nav-label">Project</div>
+      <a class="nav-item" href="#"><span class="icon">&#9881;</span> Pipelines</a>
+      <a class="nav-item" href="#"><span class="icon">&#128279;</span> Integrations</a>
+      <a class="nav-item" href="#"><span class="icon">&#128275;</span> Settings</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SR</div>
+      <div>
+        <div class="user-name">Sam Riolo</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" style="color:var(--text-muted);text-decoration:none;font-size:13.5px" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">Projects</a>
+      <span class="sep">/</span>
+      <span class="page">E-Commerce Platform</span>
+      <span class="sep">/</span>
+      <span class="sub">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon">&#128276;</button>
+      <a href="runs.html" class="btn btn-primary">&#9654; Run Tests</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="stats-grid">
+      <div class="stat-card accent-indigo">
+        <div class="stat-header">
+          <span class="stat-label">Total Tests</span>
+          <div class="stat-icon" style="background:var(--primary-light);color:var(--primary)">&#128196;</div>
+        </div>
+        <div class="stat-value">4,216</div>
+        <div class="stat-change up">&#8593; 142 from last week</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-header">
+          <span class="stat-label">Pass Rate</span>
+          <div class="stat-icon" style="background:var(--success-light);color:var(--success)">&#10003;</div>
+        </div>
+        <div class="stat-value" style="color:var(--success)">94.2%</div>
+        <div class="stat-change up">&#8593; 1.8% from last week</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-header">
+          <span class="stat-label">Failed Tests</span>
+          <div class="stat-icon" style="background:var(--danger-light);color:var(--danger)">&#10007;</div>
+        </div>
+        <div class="stat-value" style="color:var(--danger)">165</div>
+        <div class="stat-change down">&#8595; 23 from last week</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-header">
+          <span class="stat-label">Active Runs</span>
+          <div class="stat-icon" style="background:var(--info-light);color:var(--info)">&#8635;</div>
+        </div>
+        <div class="stat-value" style="color:var(--info)">3</div>
+        <div class="stat-change neutral">&#8212; 2 queued</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+
+      <!-- Chart + suite breakdown -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Test Runs — Last 7 Days</span>
+          <select class="filter-select" style="font-size:12px;padding:4px 8px">
+            <option>All environments</option>
+            <option>Production</option>
+            <option>Staging</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:12px;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)">
+              <span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--success)"></span> Passed
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted)">
+              <span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--danger)"></span> Failed
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;height:110px;margin-bottom:6px">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:14%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:68%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Mon</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:8%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:75%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Tue</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:18%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:60%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Wed</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:6%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:88%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Thu</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:10%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:72%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Fri</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:4%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:38%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Sat</span>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end">
+              <div style="width:100%;background:var(--danger);border-radius:3px 3px 0 0;height:5%"></div>
+              <div style="width:100%;background:var(--success);border-radius:3px 3px 0 0;height:42%"></div>
+              <span style="font-size:10px;color:var(--text-light);margin-top:5px">Sun</span>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-subtle)">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Suite Breakdown</div>
+            <div class="suite-row">
+              <span class="suite-name">Auth &amp; Login</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:98%"></div></div></div>
+              <span class="suite-count">98%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">API Endpoints</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-success" style="width:91%"></div></div></div>
+              <span class="suite-count">91%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">UI Regression</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-warning" style="width:78%"></div></div></div>
+              <span class="suite-count">78%</span>
+            </div>
+            <div class="suite-row">
+              <span class="suite-name">Performance</span>
+              <div style="flex:2"><div class="progress"><div class="progress-bar progress-danger" style="width:62%"></div></div></div>
+              <span class="suite-count">62%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Activity</span></div>
+        <div class="card-body">
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--success-light);color:var(--success);border-color:var(--success-border)">&#10003;</div>
+            <div>
+              <div class="activity-text"><strong>Run #2314</strong> completed — 99% passed</div>
+              <div class="activity-time">2 minutes ago &middot; main</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--danger-light);color:var(--danger);border-color:var(--danger-border)">&#10007;</div>
+            <div>
+              <div class="activity-text"><strong>3 flaky tests</strong> detected in UI Regression</div>
+              <div class="activity-time">18 minutes ago &middot; staging</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--info-light);color:var(--info);border-color:var(--info-border)">&#8635;</div>
+            <div>
+              <div class="activity-text"><strong>Run #2313</strong> triggered by push to feature/auth</div>
+              <div class="activity-time">42 minutes ago &middot; Sam Riolo</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--warning-light);color:var(--warning);border-color:var(--warning-border)">&#9888;</div>
+            <div>
+              <div class="activity-text"><strong>Performance suite</strong> degraded — avg +340ms</div>
+              <div class="activity-time">1 hour ago &middot; production</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--success-light);color:var(--success);border-color:var(--success-border)">&#10003;</div>
+            <div>
+              <div class="activity-text"><strong>Run #2312</strong> completed — 100% passed</div>
+              <div class="activity-time">2 hours ago &middot; release/v2.4</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--bg);color:var(--text-muted);border-color:var(--border)">&#43;</div>
+            <div>
+              <div class="activity-text"><strong>14 test cases</strong> added to API Endpoints</div>
+              <div class="activity-time">3 hours ago &middot; Marco Bianchi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent runs table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Test Runs</span>
+        <a href="runs.html" class="btn btn-outline btn-sm">View all</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Run</th>
+              <th>Suite</th>
+              <th>Branch</th>
+              <th>Environment</th>
+              <th>Status</th>
+              <th>Pass Rate</th>
+              <th>Duration</th>
+              <th>Triggered</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="fw-700">#2314</span></td>
+              <td>Full Regression</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-success">Passed</span></td>
+              <td>
+                <div style="min-width:80px">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;color:var(--success)">99%</div>
+                  <div class="progress"><div class="progress-bar progress-success" style="width:99%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">4m 12s</td>
+              <td class="text-muted">2 min ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2313</span></td>
+              <td>Auth &amp; Login</td>
+              <td><code>feature/auth</code></td>
+              <td><span class="env-tag">Staging</span></td>
+              <td><span class="badge badge-info">Running</span></td>
+              <td>
+                <div style="min-width:80px">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;color:var(--text-muted)">—</div>
+                  <div class="progress"><div class="progress-bar progress-primary" style="width:60%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">2m 05s</td>
+              <td class="text-muted">42 min ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2312</span></td>
+              <td>API Endpoints</td>
+              <td><code>release/v2.4</code></td>
+              <td><span class="env-tag">Staging</span></td>
+              <td><span class="badge badge-success">Passed</span></td>
+              <td>
+                <div style="min-width:80px">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;color:var(--success)">100%</div>
+                  <div class="progress"><div class="progress-bar progress-success" style="width:100%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">6m 48s</td>
+              <td class="text-muted">2 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2311</span></td>
+              <td>UI Regression</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-danger">Failed</span></td>
+              <td>
+                <div style="min-width:80px">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;color:var(--warning)">78%</div>
+                  <div class="progress"><div class="progress-bar progress-warning" style="width:78%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">11m 33s</td>
+              <td class="text-muted">4 hr ago</td>
+            </tr>
+            <tr>
+              <td><span class="fw-700">#2310</span></td>
+              <td>Performance</td>
+              <td><code>main</code></td>
+              <td><span class="env-tag">Production</span></td>
+              <td><span class="badge badge-warning">Flaky</span></td>
+              <td>
+                <div style="min-width:80px">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;color:var(--danger)">62%</div>
+                  <div class="progress"><div class="progress-bar progress-danger" style="width:62%"></div></div>
+                </div>
+              </td>
+              <td class="text-muted">18m 02s</td>
+              <td class="text-muted">6 hr ago</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
